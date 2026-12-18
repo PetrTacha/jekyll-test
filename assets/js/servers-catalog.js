@@ -5,7 +5,7 @@
    * Konfigurace
    * ------------------------------------------------------------------ */
 
-  // Sloupce tabulky za Název, Server a Typ (před Farmou).
+  // Sloupce tabulky za Typem, Názvem a Serverem (před Farmou).
   const FIELDS = [
     { key: "hostname", label: "Hostname", mono: true },
     { key: "ip", label: "IP", mono: true },
@@ -293,12 +293,6 @@
 
     /* ---------- Render tabulky ---------- */
 
-    function typeTag(server) {
-      const tag = el("span", "servers-catalog__type", server.type || EMPTY);
-      tag.dataset.type = server._type;
-      return tag;
-    }
-
     function farmTag(server) {
       return el("span", "servers-catalog__farm", server._farm);
     }
@@ -326,10 +320,11 @@
       return td;
     }
 
+    // Typ je první: barevný pruh vlevo s nápisem (BATCH/ONLINE…), hlavička bez textu.
     const COLUMNS = [
+      { id: "type", label: "Typ", srOnly: true },
       { id: "label", label: "Název" },
       { id: "sname", label: "Server" },
-      { id: "type", label: "Typ" },
       ...FIELDS.map((field) => ({ id: field.key, label: field.label })),
       { id: "farm", label: "Farma" },
     ];
@@ -344,8 +339,9 @@
       table.appendChild(colgroup);
 
       const headRow = el("tr");
-      COLUMNS.forEach(({ label }) => {
-        const th = el("th", null, label);
+      COLUMNS.forEach(({ label, srOnly }) => {
+        const th = srOnly ? el("th") : el("th", null, label);
+        if (srOnly) th.appendChild(el("span", "servers-catalog__sr-only", label));
         th.scope = "col";
         headRow.appendChild(th);
       });
@@ -356,11 +352,11 @@
         const row = el("tr");
         row.dataset.type = server._type;
 
+        row.appendChild(el("td", "servers-catalog__cell-type", server.type || EMPTY));
         const name = el("th", "servers-catalog__cell-name", server._title);
         name.scope = "row";
         row.appendChild(name);
         row.appendChild(el("td", "servers-catalog__cell-sname is-mono", str(server.sname) || EMPTY));
-        row.appendChild(el("td")).appendChild(typeTag(server));
         FIELDS.forEach((field) => row.appendChild(fieldCell(server, field)));
         row.appendChild(el("td")).appendChild(farmTag(server));
 
