@@ -145,7 +145,7 @@ $servers-catalog-types: (
   width: 100%;
   height: 42px;
   margin: 0;
-  padding: 0 5rem 0 2.5rem;
+  padding: 0 7.2rem 0 2.5rem;
   color: var(--sc-text);
   font: inherit;
   font-size: 0.925rem;
@@ -198,7 +198,7 @@ $servers-catalog-types: (
 
 .servers-catalog__clear {
   position: absolute;
-  right: 3.4rem;
+  right: 4.9rem;
   display: grid;
   width: 1.8rem;
   height: 1.8rem;
@@ -228,21 +228,32 @@ $servers-catalog-types: (
   font: inherit;
   font-size: 0.75rem;
   text-align: center;
+  white-space: nowrap;
   background: #f6f8fb;
   border: 1px solid var(--sc-border);
   border-radius: 6px;
 }
 
-/* selecty farma / DC */
+/* filtry farma / DC: tlačítko + panel s checkboxy */
+
+// pevná šířka – tlačítko neskáče podle výběru ("Všechny" / "Vybráno 3")
+.servers-catalog__filter {
+  position: relative;
+  flex: 0 0 auto;
+  width: 12rem;
+}
 
 .servers-catalog__field {
-  position: relative;
   display: inline-flex;
-  flex: 0 0 auto;
+  gap: 0.5rem;
   align-items: center;
+  width: 100%;
   height: 42px;
   margin: 0;
-  padding-left: 0.75rem;
+  padding: 0 0.6rem 0 0.75rem;
+  color: var(--sc-text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   background: var(--sc-surface);
   border: 1px solid var(--sc-border-strong);
@@ -253,8 +264,10 @@ $servers-catalog-types: (
     border-color: #aeb9ca;
   }
 
-  &:focus-within {
+  &:focus-visible,
+  &[aria-expanded="true"] {
     border-color: var(--sc-focus);
+    outline: none;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
   }
 
@@ -273,30 +286,137 @@ $servers-catalog-types: (
   white-space: nowrap;
 }
 
-.servers-catalog__select {
-  height: 100%;
-  max-width: 13rem;
-  margin: 0;
-  padding: 0 2rem 0 0.5rem;
-  color: var(--sc-text);
-  font: inherit;
+.servers-catalog__field-value {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
   font-size: 0.9rem;
   font-weight: 650;
-  cursor: pointer;
-  background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.6rem center;
-  background-size: 1rem 1rem;
-  border: 0;
-  border-radius: 0 10px 10px 0;
-  outline: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
+  white-space: nowrap;
 }
 
-/* reset + stav */
+.servers-catalog__field-count {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-align: center;
+  background: var(--sc-accent);
+  border-radius: 999px;
+}
+
+.servers-catalog__chevron {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--sc-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: transform 160ms ease;
+
+  [aria-expanded="true"] > & {
+    transform: rotate(180deg);
+  }
+}
+
+.servers-catalog__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  width: 15rem;
+  max-height: 20rem;
+  padding: 0.35rem;
+  overflow-y: auto;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 6px rgba(16, 24, 40, 0.05),
+    0 16px 40px rgba(16, 24, 40, 0.14);
+}
+
+.servers-catalog__panel-clear {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.25rem;
+  padding: 0.4rem 0.6rem;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--sc-border);
+  border-radius: 8px 8px 0 0;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--tw-blue-50, #eff6ff);
+    outline: none;
+  }
+}
+
+.servers-catalog__options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.servers-catalog__option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-radius: 8px;
+
+  &:hover {
+    background: var(--tw-slate-50, #f8fafc);
+  }
+
+  &:focus-within {
+    background: var(--tw-blue-50, #eff6ff);
+  }
+
+  input {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #2563eb;
+
+    &:focus-visible {
+      outline: 2px solid rgba(37, 99, 235, 0.45);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.servers-catalog__option-label {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+
+.servers-catalog__option-count {
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* zrušit filtry: v liště pořád, neaktivní (disabled) bez filtru */
 
 .servers-catalog__reset {
   display: inline-flex;
@@ -305,34 +425,33 @@ $servers-catalog-types: (
   height: 42px;
   margin: 0;
   padding: 0 0.9rem;
-  color: var(--sc-muted);
+  color: #1d4ed8;
   font: inherit;
   font-size: 0.875rem;
   font-weight: 650;
   cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--sc-border-strong);
+  background: var(--sc-surface);
+  border: 1px solid var(--tw-blue-200, #bfdbfe);
   border-radius: 10px;
-  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
 
-  &:hover {
-    color: #1d4ed8;
+  &:hover:not(:disabled) {
     background: #eff6ff;
-    border-color: #dbeafe;
+    border-color: var(--tw-blue-300, #93c5fd);
   }
 
   &:focus-visible {
     outline: 3px solid rgba(37, 99, 235, 0.22);
     outline-offset: 2px;
   }
-}
 
-.servers-catalog__status {
-  flex: 0 0 auto;
-  margin: 0 0.4rem 0 auto;
-  color: var(--sc-muted);
-  font-size: 0.85rem;
-  white-space: nowrap;
+  &:disabled {
+    color: var(--sc-muted);
+    cursor: default;
+    background: transparent;
+    border-color: var(--sc-border);
+    opacity: 0.55;
+  }
 }
 
 /* ---------- Sekce farem ---------- */
@@ -540,18 +659,13 @@ $servers-catalog-types: (
     right: 0.45rem;
   }
 
-  .servers-catalog__field {
+  .servers-catalog__filter {
     flex: 1 1 10rem;
+    width: auto;
   }
 
-  .servers-catalog__select {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-
-  .servers-catalog__status {
-    flex-basis: 100%;
-    margin: 0.1rem 0.2rem 0;
+  .servers-catalog__panel {
+    width: 100%;
   }
 }
 

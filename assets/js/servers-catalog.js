@@ -33,6 +33,14 @@
   // 1 server, 2–4 servery, 5+ serverů
   const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
 
+  // Hledání: čárka/středník = NEBO, mezera uvnitř skupiny = A ZÁROVEŇ.
+  // "sA, sB" -> [["sa"], ["sb"]]; "nase1 tor, nase2" -> [["nase1", "tor"], ["nase2"]]
+  const parseQuery = (query) =>
+    String(query)
+      .split(/[,;]/)
+      .map((group) => normalize(group).split(/\s+/).filter(Boolean))
+      .filter((terms) => terms.length);
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -54,40 +62,169 @@
     return server;
   }
 
+  /* ------------------------------------------------------------------
+   * Dropdown s checkboxy (Farma, DC). Nic nezaškrtnuto = bez filtru.
+   * ------------------------------------------------------------------ */
+
+  function createMultiFilter(element, onChange) {
+    const toggle = element.querySelector("[data-servers-filter-toggle]");
+    const panel = element.querySelector("[data-servers-filter-panel]");
+    const list = element.querySelector("[data-servers-filter-options]");
+    const clear = element.querySelector("[data-servers-filter-clear]");
+    const valueNode = element.querySelector("[data-servers-filter-value]");
+    const allLabel = element.dataset.allLabel || "Vše";
+
+    let checkboxes = [];
+    let labels = new Map();
+
+    const isOpen = () => !panel.hidden;
+
+    function open(focusFirst) {
+      panel.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      if (focusFirst && checkboxes[0]) checkboxes[0].focus();
+    }
+
+    function close(focusToggle) {
+      if (!isOpen()) return;
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      if (focusToggle) toggle.focus();
+    }
+
+    const selected = () =>
+      new Set(checkboxes.filter((box) => box.checked).map((box) => box.value));
+
+    toggle.addEventListener("click", () => (isOpen() ? close() : open()));
+    toggle.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        open(true);
+      }
+    });
+
+    // Panel zůstává otevřený, aby šlo zaškrtnout víc položek.
+    list.addEventListener("change", () => onChange(selected()));
+
+    clear.addEventListener("click", () => {
+      onChange(new Set());
+      (checkboxes[0] || toggle).focus();
+    });
+
+    element.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      const index = checkboxes.indexOf(document.activeElement);
+      if (index !== -1 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        checkboxes[(index + step + checkboxes.length) % checkboxes.length].focus();
+      }
+    });
+
+    // Tab mimo filtr zavře panel (relatedTarget null = klik myší, ten řeší handler níže).
+    element.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !element.contains(event.relatedTarget)) close();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!element.contains(event.target)) close();
+    });
+
+    return {
+      // options: [{ value, label, count }]
+      setOptions(options) {
+        labels = new Map(options.map((option) => [option.value, option.label]));
+        list.replaceChildren();
+        checkboxes = options.map(({ value, label, count }) => {
+          const box = el("input");
+          box.type = "checkbox";
+          box.value = value;
+          const row = el("label", "servers-catalog__option");
+          row.append(
+            box,
+            el("span", "servers-catalog__option-label", label),
+            el("span", "servers-catalog__option-count", String(count))
+          );
+          list.appendChild(el("li")).appendChild(row);
+          return box;
+        });
+      },
+
+      // Zahodí hodnoty, které v datech nejsou (např. ze starého odkazu).
+      valid(set) {
+        return new Set([...set].filter((value) => labels.has(value)));
+      },
+
+      // Tlačítko má pevnou šířku: jen "Všechny" nebo "Vybráno [počet]", výčet je v tooltipu.
+      sync(set) {
+        checkboxes.forEach((box) => {
+          box.checked = set.has(box.value);
+        });
+        // názvy v pořadí voleb, ne v pořadí klikání
+        const names = checkboxes.filter((box) => box.checked).map((box) => labels.get(box.value));
+        if (names.length === 0) {
+          valueNode.textContent = allLabel;
+        } else {
+          valueNode.replaceChildren(
+            "Vybráno",
+            el("span", "servers-catalog__field-count", String(names.length))
+          );
+        }
+        toggle.title = names.join(", ");
+        toggle.classList.toggle("is-active", set.size > 0);
+        clear.hidden = set.size === 0;
+      },
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+
   document.querySelectorAll("[data-servers-catalog]").forEach((root) => {
     if (root.dataset.serversReady) return;
     root.dataset.serversReady = "true";
 
     const input = root.querySelector("[data-servers-search]");
     const clearButton = root.querySelector("[data-servers-clear]");
-    const farmSelect = root.querySelector("[data-servers-farm]");
-    const dcSelect = root.querySelector("[data-servers-dc]");
-    const farmField = root.querySelector('[data-servers-field="farm"]');
-    const dcField = root.querySelector('[data-servers-field="dc"]');
-    const status = root.querySelector("[data-servers-status]");
     const results = root.querySelector("[data-servers-results]");
     const emptyState = root.querySelector("[data-servers-empty]");
     const errorState = root.querySelector("[data-servers-error]");
     const resetButtons = root.querySelectorAll("[data-servers-reset]");
 
-    const state = { query: "", farm: "", dc: "" };
+    const state = { query: "", farms: new Set(), dcs: new Set() };
     let servers = [];
+
+    const farmFilter = createMultiFilter(root.querySelector('[data-servers-filter="farm"]'), (set) => {
+      state.farms = set;
+      update();
+    });
+    const dcFilter = createMultiFilter(root.querySelector('[data-servers-filter="dc"]'), (set) => {
+      state.dcs = set;
+      update();
+    });
 
     /* ---------- URL stav ---------- */
 
+    // ?q=…&farm=NASE1&farm=NASE2&dc=BAR
     function readUrl() {
       const params = new URLSearchParams(window.location.search);
       state.query = params.get("q") || "";
-      state.farm = params.get("farm") || "";
-      state.dc = params.get("dc") || "";
+      state.farms = new Set(params.getAll("farm").filter(Boolean));
+      state.dcs = new Set(params.getAll("dc").filter(Boolean));
     }
 
     function writeUrl() {
       const params = new URLSearchParams(window.location.search);
-      const set = (key, value) => (value ? params.set(key, value) : params.delete(key));
-      set("q", state.query.trim());
-      set("farm", state.farm);
-      set("dc", state.dc);
+      const query = state.query.trim();
+      if (query) params.set("q", query);
+      else params.delete("q");
+      params.delete("farm");
+      state.farms.forEach((farm) => params.append("farm", farm));
+      params.delete("dc");
+      state.dcs.forEach((dc) => params.append("dc", dc));
       const qs = params.toString();
       const url = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
       try {
@@ -97,20 +234,7 @@
       }
     }
 
-    /* ---------- Volby selectů ---------- */
-
-    function fillSelect(select, options) {
-      options.forEach(({ value, label }) => {
-        const option = el("option", null, label);
-        option.value = value;
-        select.appendChild(option);
-      });
-      const values = options.map((o) => o.value);
-      return (value) => (values.includes(value) ? value : "");
-    }
-
-    let validFarm = (value) => value;
-    let validDc = (value) => value;
+    /* ---------- Volby filtrů ---------- */
 
     function buildOptions() {
       const farmCounts = new Map();
@@ -122,19 +246,18 @@
       });
 
       // Farmy v pořadí výskytu v datech, DC abecedně a "bez DC" na konec.
-      validFarm = fillSelect(
-        farmSelect,
-        [...farmCounts].map(([farm, count]) => ({ value: farm, label: `${farm} (${count})` }))
+      farmFilter.setOptions(
+        [...farmCounts].map(([farm, count]) => ({ value: farm, label: farm, count }))
       );
       const dcs = [...dcCounts.keys()]
         .filter((dc) => dc !== NO_DC_VALUE)
         .sort((a, b) => a.localeCompare(b, "cs"));
       if (dcCounts.has(NO_DC_VALUE)) dcs.push(NO_DC_VALUE);
-      validDc = fillSelect(
-        dcSelect,
+      dcFilter.setOptions(
         dcs.map((dc) => ({
           value: dc,
-          label: `${dc === NO_DC_VALUE ? NO_DC_LABEL : dc} (${dcCounts.get(dc)})`,
+          label: dc === NO_DC_VALUE ? NO_DC_LABEL : dc,
+          count: dcCounts.get(dc),
         }))
       );
     }
@@ -142,32 +265,30 @@
     /* ---------- Ovládací prvky ---------- */
 
     function hasFilters() {
-      return state.query.trim() !== "" || state.farm !== "" || state.dc !== "";
+      return state.query.trim() !== "" || state.farms.size > 0 || state.dcs.size > 0;
     }
 
     function syncControls() {
       if (input.value !== state.query) input.value = state.query;
-      farmSelect.value = state.farm;
-      dcSelect.value = state.dc;
-      farmField.classList.toggle("is-active", state.farm !== "");
-      dcField.classList.toggle("is-active", state.dc !== "");
       clearButton.hidden = state.query === "";
+      farmFilter.sync(state.farms);
+      dcFilter.sync(state.dcs);
+      // "Zrušit filtry" v liště je vidět vždy, aktivní jen při nějakém filtru.
       const anyActive = hasFilters();
       resetButtons.forEach((button) => {
-        if (!button.closest("[data-servers-empty]")) button.hidden = !anyActive;
+        if (!button.closest("[data-servers-empty]")) button.disabled = !anyActive;
       });
     }
 
     /* ---------- Filtrování ---------- */
 
-    function matches(server) {
-      if (state.farm && server._farm !== state.farm) return false;
-      if (state.dc) {
-        const dc = server._dc || NO_DC_VALUE;
-        if (dc !== state.dc) return false;
-      }
-      const terms = normalize(state.query).split(/\s+/).filter(Boolean);
-      return terms.every((term) => server._haystack.includes(term));
+    function matches(server, groups) {
+      if (state.farms.size && !state.farms.has(server._farm)) return false;
+      if (state.dcs.size && !state.dcs.has(server._dc || NO_DC_VALUE)) return false;
+      return (
+        groups.length === 0 ||
+        groups.some((terms) => terms.every((term) => server._haystack.includes(term)))
+      );
     }
 
     /* ---------- Render tabulky ---------- */
@@ -284,26 +405,33 @@
     }
 
     function update() {
-      const visible = servers.filter(matches);
+      const groups = parseQuery(state.query);
+      const visible = servers.filter((server) => matches(server, groups));
       render(visible);
       syncControls();
       writeUrl();
       emptyState.hidden = visible.length !== 0;
-
-      const total = servers.length;
-      if (hasFilters()) {
-        status.textContent = `Zobrazeno ${visible.length} z ${total} ${total === 1 ? "serveru" : "serverů"}`;
-      } else {
-        const farms = new Set(servers.map((server) => server._farm)).size;
-        status.textContent =
-          `${total} ${plural(total, "server", "servery", "serverů")} · ` +
-          `${farms} ${plural(farms, "farma", "farmy", "farem")}`;
-      }
     }
 
     /* ---------- Události ---------- */
 
     input.addEventListener("input", () => {
+      state.query = input.value;
+      update();
+    });
+
+    // Vložený sloupec z Excelu / víc řádků -> hodnoty oddělené čárkou
+    // (input by konce řádků jinak zahodil a hodnoty slepil).
+    input.addEventListener("paste", (event) => {
+      const text = event.clipboardData ? event.clipboardData.getData("text") : "";
+      if (!/[\r\n\t]/.test(text)) return;
+      event.preventDefault();
+      const items = text
+        .split(/[\r\n\t]+/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .join(", ");
+      input.setRangeText(items, input.selectionStart, input.selectionEnd, "end");
       state.query = input.value;
       update();
     });
@@ -322,21 +450,11 @@
       input.focus();
     });
 
-    farmSelect.addEventListener("change", () => {
-      state.farm = farmSelect.value;
-      update();
-    });
-
-    dcSelect.addEventListener("change", () => {
-      state.dc = dcSelect.value;
-      update();
-    });
-
     resetButtons.forEach((button) =>
       button.addEventListener("click", () => {
         state.query = "";
-        state.farm = "";
-        state.dc = "";
+        state.farms = new Set();
+        state.dcs = new Set();
         update();
       })
     );
@@ -363,12 +481,11 @@
       }
       servers = data.filter((item) => item && typeof item === "object").map(prepare);
       buildOptions();
-      state.farm = validFarm(state.farm);
-      state.dc = validDc(state.dc);
+      state.farms = farmFilter.valid(state.farms);
+      state.dcs = dcFilter.valid(state.dcs);
       update();
     } catch (error) {
       console.error("servers-catalog: načtení dat selhalo", error);
-      status.textContent = "";
       errorState.hidden = false;
       const detail = errorState.querySelector("[data-servers-error-detail]");
       if (detail) detail.textContent = error.message;

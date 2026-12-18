@@ -12,28 +12,36 @@
 <span class="servers-catalog__search-icon" aria-hidden="true">
 <svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
 </span>
-<input class="servers-catalog__search" id="servers-catalog-search" type="search" placeholder="Server, hostname, IP…" autocomplete="off" spellcheck="false" data-servers-search>
+<input class="servers-catalog__search" id="servers-catalog-search" type="search" placeholder="Hledat… víc hodnot oddělte čárkou" title="Čárka = nebo (např. sXXXXXX4os, sXXXXXX4og), mezera = a zároveň" autocomplete="off" spellcheck="false" data-servers-search>
 <button class="servers-catalog__clear" type="button" aria-label="Vymazat hledání" title="Vymazat hledání" data-servers-clear hidden><span aria-hidden="true">×</span></button>
 <kbd class="servers-catalog__shortcut" aria-label="Klávesová zkratka Ctrl nebo Cmd + K">Ctrl + K</kbd>
 </div>
 
-<label class="servers-catalog__field" data-servers-field="farm">
+<div class="servers-catalog__filter" data-servers-filter="farm" data-all-label="Všechny">
+<button class="servers-catalog__field" type="button" aria-expanded="false" aria-controls="servers-catalog-farm-panel" data-servers-filter-toggle>
 <span class="servers-catalog__field-label">Farma</span>
-<select class="servers-catalog__select" data-servers-farm>
-<option value="">Všechny</option>
-</select>
-</label>
+<span class="servers-catalog__field-value" data-servers-filter-value>Všechny</span>
+<svg class="servers-catalog__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div class="servers-catalog__panel" id="servers-catalog-farm-panel" role="group" aria-label="Farma" data-servers-filter-panel hidden>
+<button class="servers-catalog__panel-clear" type="button" data-servers-filter-clear hidden>Zrušit výběr</button>
+<ul class="servers-catalog__options" data-servers-filter-options></ul>
+</div>
+</div>
 
-<label class="servers-catalog__field" data-servers-field="dc">
+<div class="servers-catalog__filter" data-servers-filter="dc" data-all-label="Všechna">
+<button class="servers-catalog__field" type="button" aria-expanded="false" aria-controls="servers-catalog-dc-panel" data-servers-filter-toggle>
 <span class="servers-catalog__field-label">DC</span>
-<select class="servers-catalog__select" data-servers-dc>
-<option value="">Všechna</option>
-</select>
-</label>
+<span class="servers-catalog__field-value" data-servers-filter-value>Všechna</span>
+<svg class="servers-catalog__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div class="servers-catalog__panel" id="servers-catalog-dc-panel" role="group" aria-label="DC" data-servers-filter-panel hidden>
+<button class="servers-catalog__panel-clear" type="button" data-servers-filter-clear hidden>Zrušit výběr</button>
+<ul class="servers-catalog__options" data-servers-filter-options></ul>
+</div>
+</div>
 
-<button class="servers-catalog__reset" type="button" data-servers-reset hidden>Zrušit filtry</button>
-
-<p class="servers-catalog__status" aria-live="polite" data-servers-status>Načítám…</p>
+<button class="servers-catalog__reset" type="button" data-servers-reset disabled>Zrušit filtry</button>
 </div>
 
 <div class="servers-catalog__results" data-servers-results></div>
