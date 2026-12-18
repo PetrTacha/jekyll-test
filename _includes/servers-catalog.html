@@ -1,0 +1,59 @@
+{% assign servers = include.data | default: site.data.servers %}
+<div class="servers-catalog" data-servers-catalog>
+<header class="servers-catalog__header">
+<p class="servers-catalog__eyebrow">Interní dokumentace</p>
+<h1 class="servers-catalog__title">{{ include.title | default: "Servery" }}</h1>
+<p class="servers-catalog__description">{{ include.description | default: "Přehled serverů podle farem – typ, hostname, IP adresa a datacentrum." }}</p>
+</header>
+
+<div class="servers-catalog__toolbar" role="search" aria-label="Filtrování serverů">
+<div class="servers-catalog__search-wrap">
+<label class="servers-catalog__sr-only" for="servers-catalog-search">Hledat servery</label>
+<span class="servers-catalog__search-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+</span>
+<input class="servers-catalog__search" id="servers-catalog-search" type="search" placeholder="Server, hostname, IP…" autocomplete="off" spellcheck="false" data-servers-search>
+<button class="servers-catalog__clear" type="button" aria-label="Vymazat hledání" title="Vymazat hledání" data-servers-clear hidden><span aria-hidden="true">×</span></button>
+<kbd class="servers-catalog__shortcut" aria-label="Klávesová zkratka Ctrl nebo Cmd + K">Ctrl + K</kbd>
+</div>
+
+<label class="servers-catalog__field" data-servers-field="farm">
+<span class="servers-catalog__field-label">Farma</span>
+<select class="servers-catalog__select" data-servers-farm>
+<option value="">Všechny</option>
+</select>
+</label>
+
+<label class="servers-catalog__field" data-servers-field="dc">
+<span class="servers-catalog__field-label">DC</span>
+<select class="servers-catalog__select" data-servers-dc>
+<option value="">Všechna</option>
+</select>
+</label>
+
+<button class="servers-catalog__reset" type="button" data-servers-reset hidden>Zrušit filtry</button>
+
+<p class="servers-catalog__status" aria-live="polite" data-servers-status>Načítám…</p>
+</div>
+
+<div class="servers-catalog__results" data-servers-results></div>
+
+<div class="servers-catalog__message" data-servers-empty hidden>
+<strong>Žádný server neodpovídá filtru</strong>
+<span>Zkuste upravit hledaný text nebo zrušit filtry.</span>
+<button class="servers-catalog__reset" type="button" data-servers-reset>Zrušit filtry</button>
+</div>
+
+<div class="servers-catalog__message servers-catalog__message--error" data-servers-error hidden>
+<strong>Nepodařilo se načíst seznam serverů</strong>
+<span data-servers-error-detail></span>
+</div>
+
+<noscript>
+<div class="servers-catalog__message"><strong>Přehled serverů vyžaduje zapnutý JavaScript.</strong></div>
+</noscript>
+
+<script type="application/json" data-servers-data>{{ servers | jsonify }}</script>
+</div>
+
+<script src="{{ '/assets/js/servers-catalog.js' | relative_url }}" defer></script>

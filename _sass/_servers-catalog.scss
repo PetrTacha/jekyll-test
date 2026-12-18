@@ -1,0 +1,562 @@
+// Přehled serverů (_includes/servers-catalog.html + assets/js/servers-catalog.js).
+// Pozor: github-pages kompiluje Ruby Sass 3.x – žádné @use / math.div,
+// CSS min()/max() jen přes interpolaci #{"min(…)"}.
+
+// Barvy typů serveru: (tailwind barva, pozadí 100, text 800, tečka/linka 500, rámeček 200).
+// Nový typ = nový řádek; klíč je hodnota "type" malými písmeny. Neznámý typ je šedý.
+$servers-catalog-types: (
+  "online": (emerald, #d1fae5, #065f46, #10b981, #a7f3d0),
+  "batch": (amber, #fef3c7, #92400e, #f59e0b, #fde68a),
+  "mq": (violet, #ede9fe, #5b21b6, #8b5cf6, #ddd6fe),
+  "buslog": (sky, #e0f2fe, #075985, #0ea5e9, #bae6fd),
+  "dihmm": (rose, #ffe4e6, #9f1239, #f43f5e, #fecdd3)
+);
+
+.servers-catalog {
+  --sc-bg: #f7f9fc;
+  --sc-surface: #ffffff;
+  --sc-text: #111827;
+  --sc-muted: #667085;
+  --sc-border: #dfe5ee;
+  --sc-border-strong: #cfd8e6;
+  --sc-focus: #2563eb;
+  --sc-accent: #2563eb;
+  --sc-radius: 16px;
+  --sc-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sc-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px rgba(16, 24, 40, 0.06);
+
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  color: var(--sc-text);
+  font: inherit;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .is-mono {
+    font-family: var(--sc-mono);
+    font-size: 0.92em;
+  }
+
+  .is-empty {
+    color: var(--sc-muted);
+  }
+}
+
+// Výchozí (neznámý typ) a barvy jednotlivých typů – sdílí je tag i řádek tabulky.
+.servers-catalog [data-type] {
+  --sc-type-bg: var(--tw-slate-100, #f1f5f9);
+  --sc-type-fg: var(--tw-slate-700, #334155);
+  --sc-type-dot: var(--tw-slate-400, #94a3b8);
+  --sc-type-ring: var(--tw-slate-200, #e2e8f0);
+}
+
+@each $type, $c in $servers-catalog-types {
+  $color: nth($c, 1);
+
+  .servers-catalog [data-type="#{$type}"] {
+    --sc-type-bg: var(--tw-#{$color}-100, #{nth($c, 2)});
+    --sc-type-fg: var(--tw-#{$color}-800, #{nth($c, 3)});
+    --sc-type-dot: var(--tw-#{$color}-500, #{nth($c, 4)});
+    --sc-type-ring: var(--tw-#{$color}-200, #{nth($c, 5)});
+  }
+}
+
+.servers-catalog__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Hlavička ---------- */
+
+.servers-catalog__header {
+  margin-bottom: 1.5rem;
+}
+
+.servers-catalog__eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--sc-accent);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.servers-catalog__title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.servers-catalog__description {
+  max-width: 720px;
+  margin: 0.65rem 0 0;
+  color: var(--sc-muted);
+  line-height: 1.6;
+}
+
+/* ---------- Toolbar ---------- */
+
+.servers-catalog__toolbar {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* hledání */
+
+.servers-catalog__search-wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  min-width: 12rem;
+}
+
+.servers-catalog__search {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 5rem 0 2.5rem;
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.925rem;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+
+  &::placeholder {
+    color: #8a94a6;
+  }
+
+  &:hover {
+    border-color: #aeb9ca;
+  }
+
+  &:focus {
+    border-color: var(--sc-focus);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.servers-catalog__search-icon {
+  position: absolute;
+  left: 0.8rem;
+  display: grid;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--sc-muted);
+  pointer-events: none;
+  place-items: center;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.servers-catalog__clear {
+  position: absolute;
+  right: 3.4rem;
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  place-items: center;
+
+  &:hover {
+    color: var(--sc-text);
+    background: #f0f3f8;
+  }
+}
+
+.servers-catalog__shortcut {
+  position: absolute;
+  right: 0.55rem;
+  min-width: 2.5rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+  background: #f6f8fb;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+}
+
+/* selecty farma / DC */
+
+.servers-catalog__field {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 42px;
+  margin: 0;
+  padding-left: 0.75rem;
+  cursor: pointer;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+
+  &:hover {
+    border-color: #aeb9ca;
+  }
+
+  &:focus-within {
+    border-color: var(--sc-focus);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+
+  &.is-active {
+    background: var(--tw-blue-50, #eff6ff);
+    border-color: var(--tw-blue-300, #93c5fd);
+  }
+}
+
+.servers-catalog__field-label {
+  color: var(--sc-muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.servers-catalog__select {
+  height: 100%;
+  max-width: 13rem;
+  margin: 0;
+  padding: 0 2rem 0 0.5rem;
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  cursor: pointer;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 1rem 1rem;
+  border: 0;
+  border-radius: 0 10px 10px 0;
+  outline: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+
+/* reset + stav */
+
+.servers-catalog__reset {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 42px;
+  margin: 0;
+  padding: 0 0.9rem;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+
+  &:hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #dbeafe;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.22);
+    outline-offset: 2px;
+  }
+}
+
+.servers-catalog__status {
+  flex: 0 0 auto;
+  margin: 0 0.4rem 0 auto;
+  color: var(--sc-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ---------- Sekce farem ---------- */
+
+.servers-catalog__results {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 2rem;
+}
+
+.servers-catalog__section {
+  scroll-margin-top: 6rem;
+}
+
+.servers-catalog__section-title {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+
+  &::after {
+    content: "";
+    flex: 1 1 auto;
+    height: 1px;
+    margin-left: 0.4rem;
+    background: var(--sc-border);
+  }
+}
+
+.servers-catalog__section-count {
+  padding: 0.1rem 0.6rem;
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  background: #f0f3f8;
+  border-radius: 999px;
+}
+
+/* ---------- Tagy ---------- */
+
+.servers-catalog__type,
+.servers-catalog__farm {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border-radius: 999px;
+}
+
+.servers-catalog__type {
+  gap: 0.4rem;
+  padding-left: 0.5rem;
+  color: var(--sc-type-fg);
+  text-transform: uppercase;
+  background: var(--sc-type-bg);
+  box-shadow: inset 0 0 0 1px var(--sc-type-ring);
+
+  &::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--sc-type-dot);
+    border-radius: 50%;
+  }
+}
+
+.servers-catalog__farm {
+  color: #475467;
+  font-weight: 650;
+  background: var(--sc-surface);
+  box-shadow: inset 0 0 0 1px var(--sc-border-strong);
+}
+
+/* ---------- Tabulka ---------- */
+
+.servers-catalog__table-wrap {
+  overflow-x: auto;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-shadow);
+}
+
+// Přebíjí výchozí styly tabulek z minimy (rámečky, zebra, barva textu).
+.servers-catalog__table {
+  width: 100%;
+  min-width: 52rem;
+  margin: 0;
+  color: var(--sc-text);
+  font-size: 0.875rem;
+  text-align: left;
+  table-layout: fixed;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    padding: 0.7rem 1rem;
+    overflow-wrap: anywhere;
+    text-align: left;
+    vertical-align: middle;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--sc-border);
+  }
+
+  thead th {
+    padding-top: 0.6rem;
+    padding-bottom: 0.6rem;
+    color: var(--sc-muted);
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--tw-slate-50, #f8fafc);
+  }
+
+  tbody tr:nth-child(even) {
+    background: transparent;
+  }
+
+  tbody tr {
+    transition: background 120ms ease;
+
+    &:hover {
+      background: var(--tw-slate-50, #f8fafc);
+    }
+
+    &:last-child > * {
+      border-bottom: 0;
+    }
+  }
+}
+
+// label + barevná linka typu vlevo
+.servers-catalog__cell-name {
+  font-weight: 750;
+  box-shadow: inset 3px 0 0 var(--sc-type-dot);
+}
+
+.servers-catalog__cell-sname {
+  color: #475467;
+  font-weight: 600;
+}
+
+.servers-catalog__col--label { width: 15%; }
+.servers-catalog__col--sname { width: 13%; }
+.servers-catalog__col--type { width: 11%; }
+.servers-catalog__col--hostname { width: 23%; }
+.servers-catalog__col--ip { width: 14%; }
+.servers-catalog__col--dc { width: 8%; }
+.servers-catalog__col--farm { width: 16%; }
+
+/* ---------- Stavové zprávy ---------- */
+
+.servers-catalog__message {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  margin-top: 2rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--sc-bg);
+  border: 1px dashed var(--sc-border-strong);
+  border-radius: 12px;
+
+  span {
+    color: var(--sc-muted);
+    font-size: 0.9rem;
+  }
+
+  &--error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+}
+
+/* ---------- Responzivita ---------- */
+
+@media (max-width: 720px) {
+  .servers-catalog__toolbar {
+    position: static;
+  }
+
+  .servers-catalog__search {
+    padding-right: 2.6rem;
+  }
+
+  .servers-catalog__shortcut {
+    display: none;
+  }
+
+  .servers-catalog__clear {
+    right: 0.45rem;
+  }
+
+  .servers-catalog__field {
+    flex: 1 1 10rem;
+  }
+
+  .servers-catalog__select {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .servers-catalog__status {
+    flex-basis: 100%;
+    margin: 0.1rem 0.2rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .servers-catalog * {
+    transition-duration: 0.01ms !important;
+  }
+}
