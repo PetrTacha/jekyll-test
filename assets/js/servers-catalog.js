@@ -6,9 +6,10 @@
    * ------------------------------------------------------------------ */
 
   // Sloupce tabulky za Typem, Názvem a Serverem (před Farmou).
+  // copy: true = hodnota jde kliknutím zkopírovat do schránky (Název a Server jsou vždy).
   const FIELDS = [
-    { key: "hostname", label: "Hostname", mono: true },
-    { key: "ip", label: "IP", mono: true },
+    { key: "hostname", label: "Hostname", mono: true, copy: true },
+    { key: "ip", label: "IP", mono: true, copy: true },
     { key: "dc", label: "DC" },
   ];
 
@@ -19,6 +20,11 @@
   const NO_DC_VALUE = "__none__";
   const NO_DC_LABEL = "bez DC";
   const EMPTY = "—";
+
+  const COPY_HINT = "Kliknutím zkopírujete";
+  const COPY_DONE = "Zkopírováno";
+  const COPY_FAILED = "Kopírování selhalo";
+  const COPY_FLASH_MS = 1500;
 
   /* ------------------------------------------------------------------ */
 
@@ -46,6 +52,33 @@
     if (className) node.className = className;
     if (text != null) node.textContent = text;
     return node;
+  }
+
+  // Schránka: Clipboard API (https/localhost), jinak záložně přes skrytou textareu.
+  function copyFallback(text) {
+    const active = document.activeElement;
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    area.remove();
+    if (active && typeof active.focus === "function") active.focus({ preventScroll: true });
+    return ok ? Promise.resolve() : Promise.reject(new Error("execCommand copy failed"));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => copyFallback(text));
+    }
+    return copyFallback(text);
   }
 
   function prepare(raw) {
@@ -305,12 +338,25 @@
       });
     }
 
-    function fieldCell(server, field) {
+    // Hodnota jako tlačítko: hover/focus ukáže box a bublinu „Kliknutím zkopírujete“.
+    function copyButton(value) {
+      const button = el("button", "servers-catalog__copy");
+      button.type = "button";
+      button.dataset.copy = value;
+      button.dataset.tooltip = COPY_HINT;
+      button.setAttribute("aria-label", `${value} – kliknutím zkopírujete`);
+      appendBreakable(button, value);
+      return button;
+    }
+
+    function fieldCell(server, field, className) {
       const value = str(server[field.key]);
-      const td = el("td");
+      const td = el("td", className);
       if (!value) {
         td.textContent = EMPTY;
         td.classList.add("is-empty");
+      } else if (field.copy) {
+        td.appendChild(copyButton(value));
       } else if (field.mono) {
         appendBreakable(td, value);
       } else {
@@ -353,10 +399,19 @@
         row.dataset.type = server._type;
 
         row.appendChild(el("td", "servers-catalog__cell-type", server.type || EMPTY));
-        const name = el("th", "servers-catalog__cell-name", server._title);
+        // Název (label, případně sname) jde také kopírovat kliknutím.
+        const name = el("th", "servers-catalog__cell-name");
         name.scope = "row";
+        if (server._title === EMPTY) {
+          name.textContent = EMPTY;
+          name.classList.add("is-empty");
+        } else {
+          name.appendChild(copyButton(server._title));
+        }
         row.appendChild(name);
-        row.appendChild(el("td", "servers-catalog__cell-sname is-mono", str(server.sname) || EMPTY));
+        row.appendChild(
+          fieldCell(server, { key: "sname", mono: true, copy: true }, "servers-catalog__cell-sname")
+        );
         FIELDS.forEach((field) => row.appendChild(fieldCell(server, field)));
         row.appendChild(el("td")).appendChild(farmTag(server));
 
@@ -454,6 +509,38 @@
         update();
       })
     );
+
+    // Kopírování Server/Hostname/IP kliknutím (tlačítka vznikají při každém renderu → delegace).
+    const announcer = el("span", "servers-catalog__sr-only");
+    announcer.setAttribute("aria-live", "polite");
+    root.appendChild(announcer);
+
+    function flash(button, ok) {
+      clearTimeout(button._copyTimer);
+      button.classList.remove("is-copied", "is-copy-failed");
+      button.classList.add(ok ? "is-copied" : "is-copy-failed");
+      button.dataset.tooltip = ok ? COPY_DONE : COPY_FAILED;
+      button._copyTimer = setTimeout(() => {
+        button.classList.remove("is-copied", "is-copy-failed");
+        button.dataset.tooltip = COPY_HINT;
+      }, COPY_FLASH_MS);
+    }
+
+    results.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-copy]");
+      if (!button || !results.contains(button)) return;
+      const value = button.dataset.copy;
+      copyText(value).then(
+        () => {
+          flash(button, true);
+          announcer.textContent = `${COPY_DONE}: ${value}`;
+        },
+        () => {
+          flash(button, false);
+          announcer.textContent = COPY_FAILED;
+        }
+      );
+    });
 
     document.addEventListener("keydown", (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {

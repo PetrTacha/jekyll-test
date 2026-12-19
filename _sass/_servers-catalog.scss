@@ -599,6 +599,106 @@ $servers-catalog-types: (
   font-weight: 600;
 }
 
+/* ---------- Kopírování kliknutím (Název, Server, Hostname, IP) ---------- */
+
+// Hodnota je tlačítko; padding vyrovnávají záporné marginy, takže text neposkočí.
+// Hover/focus = bílý box se stínem + bublina z data-tooltip („Kliknutím zkopírujete“).
+.servers-catalog__copy {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% + 0.9rem);
+  margin: -0.2rem -0.45rem;
+  padding: 0.2rem 0.45rem;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transition: background 120ms ease, box-shadow 120ms ease;
+
+  // bublina
+  &::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: 5;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    padding: 0.3rem 0.55rem;
+    color: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    background: var(--sc-copy-tip, #0f172a);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(16, 24, 40, 0.18);
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition: opacity 120ms ease, transform 120ms ease;
+    pointer-events: none;
+  }
+
+  // šipka bubliny
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: 5;
+    bottom: calc(100% - 2px);
+    left: 50%;
+    width: 0;
+    height: 0;
+    border: 5px solid transparent;
+    border-top-color: var(--sc-copy-tip, #0f172a);
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition: opacity 120ms ease, transform 120ms ease;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--sc-surface);
+    box-shadow: 0 0 0 1px var(--sc-border-strong), 0 4px 12px rgba(16, 24, 40, 0.12);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--sc-focus), 0 4px 12px rgba(16, 24, 40, 0.12);
+  }
+
+  &:hover::after,
+  &:hover::before,
+  &:focus-visible::after,
+  &:focus-visible::before,
+  &.is-copied::after,
+  &.is-copied::before,
+  &.is-copy-failed::after,
+  &.is-copy-failed::before {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  &.is-copied {
+    --sc-copy-tip: var(--tw-emerald-700, #047857);
+    background: var(--tw-emerald-50, #ecfdf5);
+    box-shadow: 0 0 0 1px var(--tw-emerald-500, #10b981), 0 4px 12px rgba(16, 24, 40, 0.12);
+  }
+
+  &.is-copy-failed {
+    --sc-copy-tip: var(--tw-rose-600, #e11d48);
+    background: var(--tw-rose-50, #fff1f2);
+    box-shadow: 0 0 0 1px var(--tw-rose-500, #f43f5e), 0 4px 12px rgba(16, 24, 40, 0.12);
+  }
+}
+
 .servers-catalog__col--type { width: 7%; }
 .servers-catalog__col--label { width: 16%; }
 .servers-catalog__col--sname { width: 14%; }
