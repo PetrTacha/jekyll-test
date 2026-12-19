@@ -1,9 +1,19 @@
 {% assign servers = include.data | default: site.data.servers %}
 <div class="servers-catalog" data-servers-catalog>
 <header class="servers-catalog__header">
+<div class="servers-catalog__intro">
 <p class="servers-catalog__eyebrow">Interní dokumentace</p>
 <h1 class="servers-catalog__title">{{ include.title | default: "Servery" }}</h1>
-<p class="servers-catalog__description">{{ include.description | default: "Přehled serverů podle farem – typ, hostname, IP adresa a datacentrum." }}</p>
+<p class="servers-catalog__description">{{ include.description | default: "Přehled serverů NASE" }}</p>
+</div>
+
+<div class="servers-catalog__actions">
+<button class="servers-catalog__export" type="button" aria-haspopup="dialog" aria-controls="servers-catalog-export" title="Exportovat zobrazené servery (JSON / CSV)" data-servers-export disabled>
+<svg class="servers-catalog__export-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+<span>Export</span>
+<span class="servers-catalog__export-count" data-servers-export-count>0</span>
+</button>
+</div>
 </header>
 
 <div class="servers-catalog__toolbar" role="search" aria-label="Filtrování serverů">
@@ -17,6 +27,8 @@
 <kbd class="servers-catalog__shortcut" aria-label="Klávesová zkratka Ctrl nebo Cmd + K">Ctrl + K</kbd>
 </div>
 
+<div class="servers-catalog__filters">
+<div class="servers-catalog__selects">
 <div class="servers-catalog__filter" data-servers-filter="farm" data-all-label="Všechny">
 <button class="servers-catalog__field" type="button" aria-expanded="false" aria-controls="servers-catalog-farm-panel" data-servers-filter-toggle>
 <span class="servers-catalog__field-label">Farma</span>
@@ -40,8 +52,10 @@
 <ul class="servers-catalog__options" data-servers-filter-options></ul>
 </div>
 </div>
+</div>
 
 <button class="servers-catalog__reset" type="button" data-servers-reset disabled>Zrušit filtry</button>
+</div>
 </div>
 
 <div class="servers-catalog__results" data-servers-results></div>
@@ -60,6 +74,66 @@
 <noscript>
 <div class="servers-catalog__message"><strong>Přehled serverů vyžaduje zapnutý JavaScript.</strong></div>
 </noscript>
+
+<dialog class="servers-catalog__dialog" id="servers-catalog-export" aria-labelledby="servers-catalog-export-title" data-servers-export-dialog>
+<form class="servers-catalog__dialog-form" method="dialog">
+<header class="servers-catalog__dialog-header">
+<div>
+<h2 class="servers-catalog__dialog-title" id="servers-catalog-export-title">Export serverů</h2>
+<p class="servers-catalog__dialog-summary" data-servers-export-summary></p>
+</div>
+<button class="servers-catalog__dialog-close" value="close" aria-label="Zavřít" title="Zavřít (Esc)"><span aria-hidden="true">×</span></button>
+</header>
+
+<div class="servers-catalog__dialog-body">
+<div class="servers-catalog__export-options">
+<fieldset class="servers-catalog__export-group">
+<legend class="servers-catalog__export-legend">Formát</legend>
+<div class="servers-catalog__segmented">
+<label><input type="radio" name="servers-export-format" value="json" checked data-servers-export-format><span>JSON</span></label>
+<label><input type="radio" name="servers-export-format" value="csv" data-servers-export-format><span>CSV</span></label>
+</div>
+</fieldset>
+
+<fieldset class="servers-catalog__export-group" data-servers-export-delimiter hidden>
+<legend class="servers-catalog__export-legend">Oddělovač</legend>
+<div class="servers-catalog__segmented">
+<label><input type="radio" name="servers-export-delimiter" value="comma" checked data-servers-export-delimiter-option><span>Čárka</span></label>
+<label><input type="radio" name="servers-export-delimiter" value="semicolon" data-servers-export-delimiter-option><span>Středník</span></label>
+<label title="Vložení rovnou do sloupců Excelu"><input type="radio" name="servers-export-delimiter" value="tab" data-servers-export-delimiter-option><span>Tabulátor</span></label>
+</div>
+<p class="servers-catalog__export-hint">Tabulátor = vložení rovnou do sloupců Excelu.</p>
+</fieldset>
+</div>
+
+<fieldset class="servers-catalog__export-group">
+<legend class="servers-catalog__export-legend">Vlastnosti</legend>
+<div class="servers-catalog__export-tools">
+<button class="servers-catalog__export-tool" type="button" data-servers-export-all>Vše</button>
+<button class="servers-catalog__export-tool" type="button" data-servers-export-none>Nic</button>
+</div>
+<ul class="servers-catalog__export-fields" data-servers-export-fields></ul>
+</fieldset>
+
+<div class="servers-catalog__export-data">
+<div class="servers-catalog__export-data-head">
+<label class="servers-catalog__export-legend" for="servers-catalog-export-output">Data</label>
+<span class="servers-catalog__export-meta" data-servers-export-meta></span>
+</div>
+<textarea class="servers-catalog__export-output" id="servers-catalog-export-output" readonly wrap="off" spellcheck="false" rows="14" data-servers-export-output></textarea>
+</div>
+</div>
+
+<footer class="servers-catalog__dialog-footer">
+<span class="servers-catalog__export-status" role="status" aria-live="polite" data-servers-export-status></span>
+<button class="servers-catalog__button" value="close">Zavřít</button>
+<button class="servers-catalog__button servers-catalog__button--primary" type="button" autofocus data-servers-export-copy>
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+<span data-servers-export-copy-label>Zkopírovat</span>
+</button>
+</footer>
+</form>
+</dialog>
 
 <script type="application/json" data-servers-data>{{ servers | jsonify }}</script>
 </div>

@@ -1,0 +1,2248 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servery – náhled</title>
+<!-- Samostatný náhled (generovaný snapshot): CSS z _sass/_servers-catalog.scss, JS z assets/js/servers-catalog.js,
+     data z _data/servers.json. Otevři přímo v prohlížeči, server není potřeba. -->
+<style>
+/* minima: layout default + .page-content .wrapper { width: 80% } z assets/css/custom.scss */
+body { margin: 0; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #fdfdfd; color: #111; }
+h1, h2, h3 { font-weight: 400; }
+.page-content { padding: 30px 0 4rem; }
+.page-content .wrapper { width: 80%; max-width: 80%; margin: 0 auto; padding: 0 30px; }
+.preview-banner { max-width: 1180px; margin: 0 auto 1.5rem; padding: .6rem 1rem; font-size: .85rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; box-sizing: border-box; }
+@charset "UTF-8";
+.servers-catalog {
+  --sc-bg: #f7f9fc;
+  --sc-surface: #ffffff;
+  --sc-text: #111827;
+  --sc-muted: #667085;
+  --sc-border: #dfe5ee;
+  --sc-border-strong: #cfd8e6;
+  --sc-focus: #2563eb;
+  --sc-accent: #2563eb;
+  --sc-radius: 16px;
+  --sc-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sc-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 8px 24px rgba(16, 24, 40, 0.06);
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+  color: var(--sc-text);
+  font: inherit;
+}
+.servers-catalog *,
+.servers-catalog *::before,
+.servers-catalog *::after {
+  box-sizing: border-box;
+}
+.servers-catalog [hidden] {
+  display: none !important;
+}
+.servers-catalog .is-mono {
+  font-family: var(--sc-mono);
+  font-size: 0.92em;
+}
+.servers-catalog .is-empty {
+  color: var(--sc-muted);
+}
+
+.servers-catalog [data-type] {
+  --sc-type-bg: var(--tw-slate-100, #f1f5f9);
+  --sc-type-fg: var(--tw-slate-700, #334155);
+  --sc-type-dot: var(--tw-slate-400, #94a3b8);
+  --sc-type-ring: var(--tw-slate-200, #e2e8f0);
+}
+
+.servers-catalog [data-type=online] {
+  --sc-type-bg: var(--tw-emerald-100, #d1fae5);
+  --sc-type-fg: var(--tw-emerald-800, #065f46);
+  --sc-type-dot: var(--tw-emerald-500, #10b981);
+  --sc-type-ring: var(--tw-emerald-200, #a7f3d0);
+}
+
+.servers-catalog [data-type=batch] {
+  --sc-type-bg: var(--tw-amber-100, #fef3c7);
+  --sc-type-fg: var(--tw-amber-800, #92400e);
+  --sc-type-dot: var(--tw-amber-500, #f59e0b);
+  --sc-type-ring: var(--tw-amber-200, #fde68a);
+}
+
+.servers-catalog [data-type=mq] {
+  --sc-type-bg: var(--tw-violet-100, #ede9fe);
+  --sc-type-fg: var(--tw-violet-800, #5b21b6);
+  --sc-type-dot: var(--tw-violet-500, #8b5cf6);
+  --sc-type-ring: var(--tw-violet-200, #ddd6fe);
+}
+
+.servers-catalog [data-type=buslog] {
+  --sc-type-bg: var(--tw-sky-100, #e0f2fe);
+  --sc-type-fg: var(--tw-sky-800, #075985);
+  --sc-type-dot: var(--tw-sky-500, #0ea5e9);
+  --sc-type-ring: var(--tw-sky-200, #bae6fd);
+}
+
+.servers-catalog [data-type=dihmm] {
+  --sc-type-bg: var(--tw-rose-100, #ffe4e6);
+  --sc-type-fg: var(--tw-rose-800, #9f1239);
+  --sc-type-dot: var(--tw-rose-500, #f43f5e);
+  --sc-type-ring: var(--tw-rose-200, #fecdd3);
+}
+
+.servers-catalog__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Hlavička ---------- */
+.servers-catalog__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+
+.servers-catalog__intro {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.servers-catalog__actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.servers-catalog__eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--sc-accent);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.servers-catalog__title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.servers-catalog__description {
+  max-width: 720px;
+  margin: 0.65rem 0 0;
+  color: var(--sc-muted);
+  line-height: 1.6;
+}
+
+/* ---------- Toolbar ---------- */
+.servers-catalog__toolbar {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.6rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-shadow);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* hledání */
+.servers-catalog__search-wrap {
+  position: relative;
+  display: flex;
+  flex: 999 1 18rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.servers-catalog__search {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 7.2rem 0 2.5rem;
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.925rem;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.servers-catalog__search::placeholder {
+  color: #8a94a6;
+}
+.servers-catalog__search:hover {
+  border-color: #aeb9ca;
+}
+.servers-catalog__search:focus {
+  border-color: var(--sc-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.servers-catalog__search::-webkit-search-cancel-button {
+  display: none;
+}
+
+.servers-catalog__search-icon {
+  position: absolute;
+  left: 0.8rem;
+  display: grid;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--sc-muted);
+  pointer-events: none;
+  place-items: center;
+}
+.servers-catalog__search-icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.servers-catalog__clear {
+  position: absolute;
+  right: 4.9rem;
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 0;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  place-items: center;
+}
+.servers-catalog__clear:hover {
+  color: var(--sc-text);
+  background: #f0f3f8;
+}
+
+.servers-catalog__shortcut {
+  position: absolute;
+  right: 0.55rem;
+  min-width: 2.5rem;
+  padding: 0.2rem 0.4rem;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: center;
+  white-space: nowrap;
+  background: #f6f8fb;
+  border: 1px solid var(--sc-border);
+  border-radius: 6px;
+}
+
+/* filtry farma / DC: tlačítko + panel s checkboxy */
+.servers-catalog__filters {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.servers-catalog__selects {
+  display: flex;
+  flex: 999 1 auto;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.servers-catalog__filter {
+  position: relative;
+  flex: 1 0 auto;
+  width: 12rem;
+}
+
+.servers-catalog__field {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 0.6rem 0 0.75rem;
+  color: var(--sc-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+.servers-catalog__field:hover {
+  border-color: #aeb9ca;
+}
+.servers-catalog__field:focus-visible, .servers-catalog__field[aria-expanded=true] {
+  border-color: var(--sc-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.servers-catalog__field.is-active {
+  background: var(--tw-blue-50, #eff6ff);
+  border-color: var(--tw-blue-300, #93c5fd);
+}
+
+.servers-catalog__field-label {
+  color: var(--sc-muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.servers-catalog__field-value {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.servers-catalog__field-count {
+  min-width: 1.35rem;
+  padding: 0.05rem 0.4rem;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 750;
+  line-height: 1.4;
+  text-align: center;
+  background: var(--sc-accent);
+  border-radius: 999px;
+}
+
+.servers-catalog__chevron {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: var(--sc-muted);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: transform 160ms ease;
+}
+[aria-expanded=true] > .servers-catalog__chevron {
+  transform: rotate(180deg);
+}
+
+.servers-catalog__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  width: 15rem;
+  max-height: 20rem;
+  padding: 0.35rem;
+  overflow-y: auto;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(16, 24, 40, 0.05), 0 16px 40px rgba(16, 24, 40, 0.14);
+}
+
+.servers-catalog__panel-clear {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.25rem;
+  padding: 0.4rem 0.6rem;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--sc-border);
+  border-radius: 8px 8px 0 0;
+}
+.servers-catalog__panel-clear:hover, .servers-catalog__panel-clear:focus-visible {
+  background: var(--tw-blue-50, #eff6ff);
+  outline: none;
+}
+
+.servers-catalog__options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.servers-catalog__option {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.servers-catalog__option:hover {
+  background: var(--tw-slate-50, #f8fafc);
+}
+.servers-catalog__option:focus-within {
+  background: var(--tw-blue-50, #eff6ff);
+}
+.servers-catalog__option input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #2563eb;
+}
+.servers-catalog__option input:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.45);
+  outline-offset: 2px;
+}
+
+.servers-catalog__option-label {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+
+.servers-catalog__option-count {
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* zrušit filtry: v liště pořád, neaktivní (disabled) bez filtru */
+.servers-catalog__reset {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: 42px;
+  margin: 0;
+  padding: 0 0.9rem;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+  background: var(--sc-surface);
+  border: 1px solid var(--tw-blue-200, #bfdbfe);
+  border-radius: 10px;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+.servers-catalog__reset:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: var(--tw-blue-300, #93c5fd);
+}
+.servers-catalog__reset:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.22);
+  outline-offset: 2px;
+}
+.servers-catalog__reset:disabled {
+  color: var(--sc-muted);
+  cursor: default;
+  background: transparent;
+  border-color: var(--sc-border);
+  opacity: 0.55;
+}
+
+.servers-catalog__filters > .servers-catalog__reset {
+  flex: 1 0 auto;
+  justify-content: center;
+  width: 9rem;
+}
+
+/* export – tlačítko v hlavičce stránky (počet = kolik serverů se vyexportuje) */
+.servers-catalog__export {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.45rem;
+  align-items: center;
+  height: 42px;
+  margin: 0;
+  padding: 0 0.6rem 0 0.75rem;
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease, opacity 120ms ease;
+}
+.servers-catalog__export:hover:not(:disabled) {
+  background: var(--tw-slate-50, #f8fafc);
+  border-color: #aeb9ca;
+}
+.servers-catalog__export:focus-visible {
+  border-color: var(--sc-focus);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.servers-catalog__export:disabled {
+  color: var(--sc-muted);
+  cursor: default;
+  background: transparent;
+  border-color: var(--sc-border);
+  opacity: 0.55;
+}
+
+.servers-catalog__export-icon {
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.servers-catalog__export-count {
+  min-width: 1.7rem;
+  padding: 0.05rem 0.45rem;
+  color: var(--sc-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  background: #f0f3f8;
+  border-radius: 999px;
+}
+
+/* ---------- Sekce farem ---------- */
+.servers-catalog__results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.25rem;
+  margin-top: 2rem;
+}
+
+.servers-catalog__section {
+  scroll-margin-top: 6rem;
+}
+
+.servers-catalog__section-title {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.servers-catalog__section-title::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  margin-left: 0.4rem;
+  background: var(--sc-border);
+}
+
+.servers-catalog__section-count {
+  padding: 0.1rem 0.6rem;
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  background: #f0f3f8;
+  border-radius: 999px;
+}
+
+/* ---------- Tagy ---------- */
+.servers-catalog__farm {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  color: #475467;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  background: var(--sc-surface);
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--sc-border-strong);
+}
+
+/* ---------- Tabulka ---------- */
+.servers-catalog__table-wrap {
+  overflow-x: auto;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  box-shadow: var(--sc-shadow);
+}
+
+.servers-catalog__table {
+  width: 100%;
+  min-width: 52rem;
+  margin: 0;
+  color: var(--sc-text);
+  font-size: 0.875rem;
+  text-align: left;
+  table-layout: fixed;
+  border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.servers-catalog__table th,
+.servers-catalog__table td {
+  padding: 0.7rem 1rem;
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: middle;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--sc-border);
+}
+.servers-catalog__table thead th {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  color: var(--sc-muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--tw-slate-50, #f8fafc);
+}
+.servers-catalog__table tbody tr:nth-child(even) {
+  background: transparent;
+}
+.servers-catalog__table tbody tr {
+  transition: background 120ms ease;
+}
+.servers-catalog__table tbody tr:hover {
+  background: var(--tw-slate-50, #f8fafc);
+}
+.servers-catalog__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.servers-catalog__table .servers-catalog__cell-type {
+  padding: 0 0.4rem;
+  color: var(--sc-type-fg);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--sc-type-bg);
+  border-bottom-color: var(--sc-surface);
+  box-shadow: inset 4px 0 0 var(--sc-type-dot);
+}
+
+.servers-catalog__cell-name {
+  font-weight: 750;
+}
+
+.servers-catalog__cell-sname {
+  color: #475467;
+  font-weight: 600;
+}
+
+/* ---------- Kopírování kliknutím (Název, Server, Hostname, IP) ---------- */
+.servers-catalog__copy {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% + 0.9rem);
+  margin: -0.2rem -0.45rem;
+  padding: 0.2rem 0.45rem;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+.servers-catalog__copy::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 0.3rem 0.55rem;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  background: var(--sc-copy-tip, #0f172a);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.18);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  pointer-events: none;
+}
+.servers-catalog__copy::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  width: 0;
+  height: 0;
+  border: 5px solid transparent;
+  border-top-color: var(--sc-copy-tip, #0f172a);
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+  pointer-events: none;
+}
+.servers-catalog__copy:hover, .servers-catalog__copy:focus-visible {
+  background: var(--sc-surface);
+  box-shadow: 0 0 0 1px var(--sc-border-strong), 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+.servers-catalog__copy:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--sc-focus), 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+.servers-catalog__copy:hover::after, .servers-catalog__copy:hover::before, .servers-catalog__copy:focus-visible::after, .servers-catalog__copy:focus-visible::before, .servers-catalog__copy.is-copied::after, .servers-catalog__copy.is-copied::before, .servers-catalog__copy.is-copy-failed::after, .servers-catalog__copy.is-copy-failed::before {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.servers-catalog__copy.is-copied {
+  --sc-copy-tip: var(--tw-emerald-700, #047857);
+  background: var(--tw-emerald-50, #ecfdf5);
+  box-shadow: 0 0 0 1px var(--tw-emerald-500, #10b981), 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+.servers-catalog__copy.is-copy-failed {
+  --sc-copy-tip: var(--tw-rose-600, #e11d48);
+  background: var(--tw-rose-50, #fff1f2);
+  box-shadow: 0 0 0 1px var(--tw-rose-500, #f43f5e), 0 4px 12px rgba(16, 24, 40, 0.12);
+}
+
+.servers-catalog__col--type {
+  width: 7%;
+}
+
+.servers-catalog__col--label {
+  width: 16%;
+}
+
+.servers-catalog__col--sname {
+  width: 14%;
+}
+
+.servers-catalog__col--hostname {
+  width: 26%;
+}
+
+.servers-catalog__col--ip {
+  width: 15%;
+}
+
+.servers-catalog__col--dc {
+  width: 8%;
+}
+
+.servers-catalog__col--farm {
+  width: 14%;
+}
+
+/* ---------- Stavové zprávy ---------- */
+.servers-catalog__message {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  margin-top: 2rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--sc-bg);
+  border: 1px dashed var(--sc-border-strong);
+  border-radius: 12px;
+}
+.servers-catalog__message span {
+  color: var(--sc-muted);
+  font-size: 0.9rem;
+}
+.servers-catalog__message--error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+/* ---------- Export – modal (<dialog>) ---------- */
+.servers-catalog__dialog {
+  width: 46rem;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--sc-text);
+  background: var(--sc-surface);
+  border: 0;
+  border-radius: var(--sc-radius);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+.servers-catalog__dialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.servers-catalog__dialog-form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem);
+  margin: 0;
+}
+
+.servers-catalog__dialog-header {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.2rem 1.5rem 1rem;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.servers-catalog__dialog-title {
+  margin: 0;
+  color: var(--sc-text);
+  font-size: 1.2rem;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.servers-catalog__dialog-summary {
+  margin: 0.25rem 0 0;
+  color: var(--sc-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.servers-catalog__dialog-close {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.2rem -0.5rem 0 0;
+  padding: 0;
+  color: var(--sc-muted);
+  font: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  place-items: center;
+}
+.servers-catalog__dialog-close:hover {
+  color: var(--sc-text);
+  background: #f0f3f8;
+}
+.servers-catalog__dialog-close:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.22);
+}
+
+.servers-catalog__dialog-body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1.25rem;
+  min-height: 0;
+  padding: 1.2rem 1.5rem 1.4rem;
+  overflow: auto;
+}
+
+.servers-catalog__dialog-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0.9rem 1.5rem;
+  background: var(--tw-slate-50, #f8fafc);
+  border-top: 1px solid var(--sc-border);
+}
+
+/* volby exportu */
+.servers-catalog__export-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: flex-start;
+}
+
+.servers-catalog__export-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.servers-catalog__export-legend {
+  float: left;
+  display: block;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  color: var(--sc-muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.servers-catalog__segmented,
+.servers-catalog__export-fields,
+.servers-catalog__export-hint {
+  clear: both;
+}
+
+.servers-catalog__segmented {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  padding: 3px;
+  background: var(--tw-slate-100, #f1f5f9);
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+}
+.servers-catalog__segmented label {
+  position: relative;
+  margin: 0;
+}
+.servers-catalog__segmented input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.servers-catalog__segmented span {
+  display: block;
+  padding: 0.32rem 0.85rem;
+  color: var(--sc-muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.servers-catalog__segmented label:hover span {
+  color: var(--sc-text);
+}
+.servers-catalog__segmented input:checked + span {
+  color: var(--sc-text);
+  background: var(--sc-surface);
+  box-shadow: 0 0 0 1px var(--sc-border), 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+.servers-catalog__segmented input:focus-visible + span {
+  box-shadow: 0 0 0 2px var(--sc-focus);
+}
+
+.servers-catalog__export-hint {
+  margin: 0.4rem 0 0;
+  color: var(--sc-muted);
+  font-size: 0.75rem;
+}
+
+.servers-catalog__export-tools {
+  float: right;
+  display: flex;
+  gap: 0.15rem;
+  margin-top: -0.15rem;
+}
+
+.servers-catalog__export-tool {
+  padding: 0.1rem 0.45rem;
+  color: var(--sc-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+.servers-catalog__export-tool:hover {
+  background: #eff6ff;
+}
+.servers-catalog__export-tool:focus-visible {
+  outline: 2px solid rgba(37, 99, 235, 0.45);
+}
+
+.servers-catalog__export-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.servers-catalog__export-fields li {
+  margin: 0;
+}
+
+.servers-catalog__export-field {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--sc-border);
+  border-radius: 8px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.servers-catalog__export-field:hover {
+  background: var(--tw-slate-50, #f8fafc);
+  border-color: var(--sc-border-strong);
+}
+.servers-catalog__export-field input {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #2563eb;
+}
+
+.servers-catalog__export-key {
+  margin-left: auto;
+  color: var(--sc-muted);
+  font-family: var(--sc-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+/* data */
+.servers-catalog__export-data-head {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+.servers-catalog__export-data-head .servers-catalog__export-legend {
+  float: none;
+  margin: 0;
+}
+
+.servers-catalog__export-meta {
+  color: var(--sc-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.servers-catalog__export-output {
+  display: block;
+  width: 100%;
+  height: 18rem;
+  min-height: 8rem;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  color: var(--sc-text);
+  font-family: var(--sc-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre;
+  tab-size: 4;
+  background: var(--tw-slate-50, #f8fafc);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+}
+.servers-catalog__export-output:focus {
+  border-color: var(--sc-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+.servers-catalog__export-output::placeholder {
+  color: #8a94a6;
+}
+
+/* patička */
+.servers-catalog__export-status {
+  flex: 1 1 12rem;
+  margin-right: auto;
+  color: var(--sc-muted);
+  font-size: 0.85rem;
+}
+.servers-catalog__export-status.is-ok {
+  color: var(--tw-emerald-700, #047857);
+}
+.servers-catalog__export-status.is-error {
+  color: var(--tw-rose-700, #be123c);
+}
+
+.servers-catalog__button {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  margin: 0;
+  padding: 0 1rem;
+  color: var(--sc-text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 10px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+.servers-catalog__button:hover:not(:disabled) {
+  background: var(--tw-slate-50, #f8fafc);
+  border-color: #aeb9ca;
+}
+.servers-catalog__button:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.25);
+  outline-offset: 2px;
+}
+.servers-catalog__button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.servers-catalog__button svg {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.9;
+}
+
+.servers-catalog__button--primary {
+  min-width: 10.5rem;
+  color: #ffffff;
+  background: var(--tw-blue-600, #2563eb);
+  border-color: var(--tw-blue-600, #2563eb);
+}
+.servers-catalog__button--primary:hover:not(:disabled) {
+  background: var(--tw-blue-700, #1d4ed8);
+  border-color: var(--tw-blue-700, #1d4ed8);
+}
+.servers-catalog__button--primary.is-copied, .servers-catalog__button--primary.is-copied:hover:not(:disabled) {
+  background: var(--tw-emerald-600, #059669);
+  border-color: var(--tw-emerald-600, #059669);
+}
+.servers-catalog__button--primary.is-copy-failed, .servers-catalog__button--primary.is-copy-failed:hover:not(:disabled) {
+  background: var(--tw-rose-600, #e11d48);
+  border-color: var(--tw-rose-600, #e11d48);
+}
+
+/* ---------- Responzivita ---------- */
+@media (max-width: 800px) {
+  .servers-catalog__toolbar {
+    position: static;
+  }
+}
+@media (max-width: 720px) {
+  .servers-catalog__dialog {
+    max-width: calc(100vw - 1rem);
+  }
+  .servers-catalog__dialog-header,
+  .servers-catalog__dialog-body,
+  .servers-catalog__dialog-footer {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+  .servers-catalog__export-status {
+    flex-basis: 100%;
+  }
+  .servers-catalog__search {
+    padding-right: 2.6rem;
+  }
+  .servers-catalog__shortcut {
+    display: none;
+  }
+  .servers-catalog__clear {
+    right: 0.45rem;
+  }
+  .servers-catalog__panel {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .servers-catalog * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<main class="page-content"><div class="wrapper">
+<div class="preview-banner">Náhled mimo Jekyll – data jsou snapshot z <code>_data/servers.json</code>.</div>
+<div class="servers-catalog" data-servers-catalog>
+<header class="servers-catalog__header">
+<div class="servers-catalog__intro">
+<p class="servers-catalog__eyebrow">Interní dokumentace</p>
+<h1 class="servers-catalog__title">Servery</h1>
+<p class="servers-catalog__description">Přehled serverů podle farem – typ, hostname, IP adresa a datacentrum.</p>
+</div>
+
+<div class="servers-catalog__actions">
+<button class="servers-catalog__export" type="button" aria-haspopup="dialog" aria-controls="servers-catalog-export" title="Exportovat zobrazené servery (JSON / CSV)" data-servers-export disabled>
+<svg class="servers-catalog__export-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11"></path><path d="m7 10 5 5 5-5"></path><path d="M5 20h14"></path></svg>
+<span>Export</span>
+<span class="servers-catalog__export-count" data-servers-export-count>0</span>
+</button>
+</div>
+</header>
+
+<div class="servers-catalog__toolbar" role="search" aria-label="Filtrování serverů">
+<div class="servers-catalog__search-wrap">
+<label class="servers-catalog__sr-only" for="servers-catalog-search">Hledat servery</label>
+<span class="servers-catalog__search-icon" aria-hidden="true">
+<svg viewBox="0 0 24 24" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+</span>
+<input class="servers-catalog__search" id="servers-catalog-search" type="search" placeholder="Hledat… víc hodnot oddělte čárkou" title="Čárka = nebo (např. sXXXXXX4os, sXXXXXX4og), mezera = a zároveň" autocomplete="off" spellcheck="false" data-servers-search>
+<button class="servers-catalog__clear" type="button" aria-label="Vymazat hledání" title="Vymazat hledání" data-servers-clear hidden><span aria-hidden="true">×</span></button>
+<kbd class="servers-catalog__shortcut" aria-label="Klávesová zkratka Ctrl nebo Cmd + K">Ctrl + K</kbd>
+</div>
+
+<div class="servers-catalog__filters">
+<div class="servers-catalog__selects">
+<div class="servers-catalog__filter" data-servers-filter="farm" data-all-label="Všechny">
+<button class="servers-catalog__field" type="button" aria-expanded="false" aria-controls="servers-catalog-farm-panel" data-servers-filter-toggle>
+<span class="servers-catalog__field-label">Farma</span>
+<span class="servers-catalog__field-value" data-servers-filter-value>Všechny</span>
+<svg class="servers-catalog__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div class="servers-catalog__panel" id="servers-catalog-farm-panel" role="group" aria-label="Farma" data-servers-filter-panel hidden>
+<button class="servers-catalog__panel-clear" type="button" data-servers-filter-clear hidden>Zrušit výběr</button>
+<ul class="servers-catalog__options" data-servers-filter-options></ul>
+</div>
+</div>
+
+<div class="servers-catalog__filter" data-servers-filter="dc" data-all-label="Všechna">
+<button class="servers-catalog__field" type="button" aria-expanded="false" aria-controls="servers-catalog-dc-panel" data-servers-filter-toggle>
+<span class="servers-catalog__field-label">DC</span>
+<span class="servers-catalog__field-value" data-servers-filter-value>Všechna</span>
+<svg class="servers-catalog__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<div class="servers-catalog__panel" id="servers-catalog-dc-panel" role="group" aria-label="DC" data-servers-filter-panel hidden>
+<button class="servers-catalog__panel-clear" type="button" data-servers-filter-clear hidden>Zrušit výběr</button>
+<ul class="servers-catalog__options" data-servers-filter-options></ul>
+</div>
+</div>
+</div>
+
+<button class="servers-catalog__reset" type="button" data-servers-reset disabled>Zrušit filtry</button>
+</div>
+</div>
+
+<div class="servers-catalog__results" data-servers-results></div>
+
+<div class="servers-catalog__message" data-servers-empty hidden>
+<strong>Žádný server neodpovídá filtru</strong>
+<span>Zkuste upravit hledaný text nebo zrušit filtry.</span>
+<button class="servers-catalog__reset" type="button" data-servers-reset>Zrušit filtry</button>
+</div>
+
+<div class="servers-catalog__message servers-catalog__message--error" data-servers-error hidden>
+<strong>Nepodařilo se načíst seznam serverů</strong>
+<span data-servers-error-detail></span>
+</div>
+
+<noscript>
+<div class="servers-catalog__message"><strong>Přehled serverů vyžaduje zapnutý JavaScript.</strong></div>
+</noscript>
+
+<dialog class="servers-catalog__dialog" id="servers-catalog-export" aria-labelledby="servers-catalog-export-title" data-servers-export-dialog>
+<form class="servers-catalog__dialog-form" method="dialog">
+<header class="servers-catalog__dialog-header">
+<div>
+<h2 class="servers-catalog__dialog-title" id="servers-catalog-export-title">Export serverů</h2>
+<p class="servers-catalog__dialog-summary" data-servers-export-summary></p>
+</div>
+<button class="servers-catalog__dialog-close" value="close" aria-label="Zavřít" title="Zavřít (Esc)"><span aria-hidden="true">×</span></button>
+</header>
+
+<div class="servers-catalog__dialog-body">
+<div class="servers-catalog__export-options">
+<fieldset class="servers-catalog__export-group">
+<legend class="servers-catalog__export-legend">Formát</legend>
+<div class="servers-catalog__segmented">
+<label><input type="radio" name="servers-export-format" value="json" checked data-servers-export-format><span>JSON</span></label>
+<label><input type="radio" name="servers-export-format" value="csv" data-servers-export-format><span>CSV</span></label>
+</div>
+</fieldset>
+
+<fieldset class="servers-catalog__export-group" data-servers-export-delimiter hidden>
+<legend class="servers-catalog__export-legend">Oddělovač</legend>
+<div class="servers-catalog__segmented">
+<label><input type="radio" name="servers-export-delimiter" value="comma" checked data-servers-export-delimiter-option><span>Čárka</span></label>
+<label><input type="radio" name="servers-export-delimiter" value="semicolon" data-servers-export-delimiter-option><span>Středník</span></label>
+<label title="Vložení rovnou do sloupců Excelu"><input type="radio" name="servers-export-delimiter" value="tab" data-servers-export-delimiter-option><span>Tabulátor</span></label>
+</div>
+<p class="servers-catalog__export-hint">Tabulátor = vložení rovnou do sloupců Excelu.</p>
+</fieldset>
+</div>
+
+<fieldset class="servers-catalog__export-group">
+<legend class="servers-catalog__export-legend">Vlastnosti</legend>
+<div class="servers-catalog__export-tools">
+<button class="servers-catalog__export-tool" type="button" data-servers-export-all>Vše</button>
+<button class="servers-catalog__export-tool" type="button" data-servers-export-none>Nic</button>
+</div>
+<ul class="servers-catalog__export-fields" data-servers-export-fields></ul>
+</fieldset>
+
+<div class="servers-catalog__export-data">
+<div class="servers-catalog__export-data-head">
+<label class="servers-catalog__export-legend" for="servers-catalog-export-output">Data</label>
+<span class="servers-catalog__export-meta" data-servers-export-meta></span>
+</div>
+<textarea class="servers-catalog__export-output" id="servers-catalog-export-output" readonly wrap="off" spellcheck="false" rows="14" data-servers-export-output></textarea>
+</div>
+</div>
+
+<footer class="servers-catalog__dialog-footer">
+<span class="servers-catalog__export-status" role="status" aria-live="polite" data-servers-export-status></span>
+<button class="servers-catalog__button" value="close">Zavřít</button>
+<button class="servers-catalog__button servers-catalog__button--primary" type="button" autofocus data-servers-export-copy>
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path></svg>
+<span data-servers-export-copy-label>Zkopírovat</span>
+</button>
+</footer>
+</form>
+</dialog>
+
+<script type="application/json" data-servers-data>[{"farm":"NASE1","sname":"sXXXXXX4os","label":"NASE1 - 2b","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.03","type":"BATCH","dc":"BAR"},{"farm":"NASE1","sname":"sXXXXXX4og","label":"NASE1 - 3o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.01","type":"ONLINE","dc":"TOR"},{"farm":"NASE1","sname":"sXXXXXX6op","label":"NASE1 - 4o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.07","type":"ONLINE","dc":"BAR"},{"farm":"NASE1","sname":"sXXXXXX6n8","label":"NASE1 - 5o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.04","type":"ONLINE","dc":"TOR"},{"farm":"NASE2","sname":"sXXXXXXbf6","label":"NASE2 - 2b","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.03","type":"BATCH","dc":"BAR"},{"farm":"NASE2","sname":"sXXXXXXbf4","label":"NASE2 - 3","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.01","type":"ONLINE","dc":"BAR"},{"farm":"NASE2","sname":"sXXXXXXbf5","label":"NASE2 - 4o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.02","type":"ONLINE","dc":"TOR"},{"farm":"NASE3","sname":"sXXXXXXdpw","label":"NASE3 - 2b","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.04","type":"BATCH","dc":"BAR"},{"farm":"NASE3","sname":"sXXXXXXdpz","label":"NASE3 - 3o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.00","type":"ONLINE","dc":"TOR"},{"farm":"NASE3","sname":"sXXXXXXdq0","label":"NASE3 - 4o","hostname":"naseXXXXXXXXXb.cz","ip":"00.005.006.08","type":"ONLINE","dc":"TOR"},{"farm":"NASE4","sname":"sXXXXXXg8w","label":"NASE4 - 2b","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.00","type":"BATCH","dc":"BAR"},{"farm":"NASE4","sname":"sXXXXXXg8x","label":"NASE4 - 3o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.01","type":"ONLINE","dc":"BAR"},{"farm":"NASE4","sname":"sXXXXXXg8z","label":"NASE4 - 4o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.03","type":"ONLINE","dc":"TOR"},{"farm":"NASE4","sname":"sXXXXXXg90","label":"NASE4 - 5o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.04","type":"ONLINE","dc":"TOR"},{"farm":"NASE5","sname":"sXXXXXXgkv","label":"NASE5 - 2b","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.07","type":"BATCH","dc":"BAR"},{"farm":"NASE5","sname":"sXXXXXXgks","label":"NASE5 - 3o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.05","type":"ONLINE","dc":"BAR"},{"farm":"NASE5","sname":"sXXXXXXgkw","label":"NASE5 - 4o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.08","type":"ONLINE","dc":"BAR"},{"farm":"NASE5","sname":"sXXXXXXgkx","label":"NASE5 - 5o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.09","type":"ONLINE","dc":"TOR"},{"farm":"NASE6","sname":"sXXXXXXkw4","label":"NASE6 - 2b","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.00","type":"BATCH","dc":"BAR"},{"farm":"NASE6","sname":"sXXXXXXkw5","label":"NASE6 - 3o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.01","type":"ONLINE","dc":"TOR"},{"farm":"NASE6","sname":"sXXXXXXkw6","label":"NASE6 - 4o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.02","type":"ONLINE","dc":"TOR"},{"farm":"NASE6","sname":"sXXXXXXkw7","label":"NASE6 - 5o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.03","type":"ONLINE","dc":"BAR"},{"farm":"NASE6","sname":"sXXXXXXkw8","label":"NASE6 - 6o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.04","type":"ONLINE","dc":"BAR"},{"farm":"NASE7","sname":"sXXXXXXn2d","label":"NASE7 - 2b","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.05","type":"BATCH","dc":"BAR"},{"farm":"NASE7","sname":"sXXXXXXn2e","label":"NASE7 - 3o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.06","type":"ONLINE","dc":"BAR"},{"farm":"NASE7","sname":"sXXXXXXn2h","label":"NASE7 - 4o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.09","type":"ONLINE","dc":"TOR"},{"farm":"NASE8","sname":"sXXXXXXr1b","label":"NASE8 - 2b","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.00","type":"BATCH","dc":"BAR"},{"farm":"NASE8","sname":"sXXXXXXr1c","label":"NASE8 - 3o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.01","type":"ONLINE","dc":"BAR"},{"farm":"NASE8","sname":"sXXXXXXr1d","label":"NASE8 - 4o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.02","type":"ONLINE","dc":"BAR"},{"farm":"NASE8","sname":"sXXXXXXr1f","label":"NASE8 - 5o","hostname":"naseXXXXXXXXXp.eu","ip":"00.005.006.04","type":"ONLINE","dc":"TOR"},{"farm":"NASESHC","sname":"sXXXXXXu7d","label":"NASESHC - 2o","hostname":"naseXXXXXXXXXapp.eu","ip":"00.005.006.08","type":"ONLINE","dc":"BAR"},{"farm":"NASESHC","sname":"sXXXXXXu7c","label":"NASESHC - 3o","hostname":"naseXXXXXXXXXapp.eu","ip":"00.005.006.07","type":"ONLINE","dc":"BAR"},{"farm":"NASESHC","sname":"sXXXXXXu7b","label":"NASESHC - 4o","hostname":"naseXXXXXXXXXapp.eu","ip":"00.005.006.06","type":"ONLINE","dc":"TOR"},{"farm":"NASESHC","sname":"sXXXXXXu7a","label":"NASESHC - 5o","hostname":"naseXXXXXXXXXapp.eu","ip":"00.005.006.05","type":"ONLINE","dc":"TOR"},{"farm":"NASECARP","sname":"sXXXXXXulf","label":"NASECARP - 2b","hostname":"naseXXXXXXXXXpp.eu","ip":"00.008.000.01 ","type":"BATCH","dc":"CARP"},{"farm":"NASECARP","sname":"sXXXXXXulh","label":"NASECARP - 3o","hostname":"naseXXXXXXXXXpp.eu","ip":"00.008.000.03","type":"ONLINE","dc":"CARP"},{"farm":"NASEBUSLOG","sname":"sXXXXXXdql","label":"NASEBUSLOG - 2o","hostname":"buslXXXXXXXXXeu","ip":"00.005.00.20","type":"BUSLOG","dc":"BAR"},{"farm":"NASEDIHMM","sname":"sXXXXXXdus","label":"NASEDIHMM - 2o","hostname":"naseXXXXXXXXXntapp.eu","ip":"00.005.006.09","type":"DIHMM","dc":""},{"farm":"NASEMQ","sname":"sXXXXXXf8","label":"NASEMQ - 2o","hostname":"naseXXXXXXXXXsob.cz","ip":"00.005.006.06","type":"MQ","dc":"BAR"},{"farm":"NASEMQ","sname":"sXXXXXXez","label":"NASEMQ - 3o","hostname":"naseXXXXXXXXXsob.cz","ip":"00.005.006.08","type":"MQ","dc":"BAR"}]</script>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+   * Konfigurace
+   * ------------------------------------------------------------------ */
+
+  // Sloupce tabulky za Typem, Názvem a Serverem (před Farmou).
+  // copy: true = hodnota jde kliknutím zkopírovat do schránky (Název a Server jsou vždy).
+  const FIELDS = [
+    { key: "hostname", label: "Hostname", mono: true, copy: true },
+    { key: "ip", label: "IP", mono: true, copy: true },
+    { key: "dc", label: "DC" },
+  ];
+
+  // Pole prohledávaná fulltextem.
+  const SEARCH_FIELDS = ["label", "sname", "hostname", "ip", "type", "farm", "dc"];
+
+  const NO_FARM_LABEL = "Bez farmy";
+  const NO_DC_VALUE = "__none__";
+  const NO_DC_LABEL = "bez DC";
+  const EMPTY = "—";
+
+  const COPY_HINT = "Kliknutím zkopírujete";
+  const COPY_DONE = "Zkopírováno";
+  const COPY_FAILED = "Kopírování selhalo";
+  const COPY_FLASH_MS = 1500;
+
+  // Export: vlastnosti v pořadí tabulky; další klíče z dat se přidají na konec samy.
+  const EXPORT_FIELDS = [
+    { key: "label", label: "Název" },
+    { key: "sname", label: "Server" },
+    { key: "hostname", label: "Hostname" },
+    { key: "ip", label: "IP" },
+    { key: "type", label: "Typ" },
+    { key: "farm", label: "Farma" },
+    { key: "dc", label: "DC" },
+  ];
+  const EXPORT_DELIMITERS = { comma: ",", semicolon: ";", tab: String.fromCharCode(9) };
+  const EXPORT_STORAGE_KEY = "servers-catalog:export";
+
+  /* ------------------------------------------------------------------ */
+
+  const str = (value) => (value == null ? "" : String(value).trim());
+
+  // bez diakritiky a malými písmeny
+  const normalize = (value) =>
+    str(value).normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+
+  const slug = (value) => normalize(value).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+  // 1 server, 2–4 servery, 5+ serverů
+  const plural = (n, one, few, many) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
+
+  // Hledání: čárka/středník = NEBO, mezera uvnitř skupiny = A ZÁROVEŇ.
+  // "sA, sB" -> [["sa"], ["sb"]]; "nase1 tor, nase2" -> [["nase1", "tor"], ["nase2"]]
+  const parseQuery = (query) =>
+    String(query)
+      .split(/[,;]/)
+      .map((group) => normalize(group).split(/\s+/).filter(Boolean))
+      .filter((terms) => terms.length);
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  // Schránka: Clipboard API (https/localhost), jinak záložně přes skrytou textareu.
+  // Při otevřeném modalu je zbytek stránky inert -> textarea musí být uvnitř dialogu.
+  function copyFallback(text) {
+    const active = document.activeElement;
+    const host = (active && active.closest && active.closest("dialog[open]")) || document.body;
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none;";
+    host.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    area.remove();
+    if (active && typeof active.focus === "function") active.focus({ preventScroll: true });
+    return ok ? Promise.resolve() : Promise.reject(new Error("execCommand copy failed"));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => copyFallback(text));
+    }
+    return copyFallback(text);
+  }
+
+  function prepare(raw) {
+    const server = {};
+    Object.entries(raw).forEach(([key, value]) => {
+      server[key] = typeof value === "string" ? value.trim() : value;
+    });
+    // Hlavní název = label ("NASE1 - 2b"), bez labelu se použije sname.
+    server._title = str(server.label) || str(server.sname) || EMPTY;
+    server._farm = str(server.farm) || NO_FARM_LABEL;
+    server._dc = str(server.dc);
+    server._type = slug(server.type) || "unknown";
+    server._haystack = normalize(SEARCH_FIELDS.map((field) => str(server[field])).join(" "));
+    return server;
+  }
+
+  /* ------------------------------------------------------------------
+   * Dropdown s checkboxy (Farma, DC). Nic nezaškrtnuto = bez filtru.
+   * ------------------------------------------------------------------ */
+
+  function createMultiFilter(element, onChange) {
+    const toggle = element.querySelector("[data-servers-filter-toggle]");
+    const panel = element.querySelector("[data-servers-filter-panel]");
+    const list = element.querySelector("[data-servers-filter-options]");
+    const clear = element.querySelector("[data-servers-filter-clear]");
+    const valueNode = element.querySelector("[data-servers-filter-value]");
+    const allLabel = element.dataset.allLabel || "Vše";
+
+    let checkboxes = [];
+    let labels = new Map();
+
+    const isOpen = () => !panel.hidden;
+
+    function open(focusFirst) {
+      panel.hidden = false;
+      toggle.setAttribute("aria-expanded", "true");
+      if (focusFirst && checkboxes[0]) checkboxes[0].focus();
+    }
+
+    function close(focusToggle) {
+      if (!isOpen()) return;
+      panel.hidden = true;
+      toggle.setAttribute("aria-expanded", "false");
+      if (focusToggle) toggle.focus();
+    }
+
+    const selected = () =>
+      new Set(checkboxes.filter((box) => box.checked).map((box) => box.value));
+
+    toggle.addEventListener("click", () => (isOpen() ? close() : open()));
+    toggle.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        open(true);
+      }
+    });
+
+    // Panel zůstává otevřený, aby šlo zaškrtnout víc položek.
+    list.addEventListener("change", () => onChange(selected()));
+
+    clear.addEventListener("click", () => {
+      onChange(new Set());
+      (checkboxes[0] || toggle).focus();
+    });
+
+    element.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      const index = checkboxes.indexOf(document.activeElement);
+      if (index !== -1 && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+        event.preventDefault();
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        checkboxes[(index + step + checkboxes.length) % checkboxes.length].focus();
+      }
+    });
+
+    // Tab mimo filtr zavře panel (relatedTarget null = klik myší, ten řeší handler níže).
+    element.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !element.contains(event.relatedTarget)) close();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!element.contains(event.target)) close();
+    });
+
+    return {
+      // options: [{ value, label, count }]
+      setOptions(options) {
+        labels = new Map(options.map((option) => [option.value, option.label]));
+        list.replaceChildren();
+        checkboxes = options.map(({ value, label, count }) => {
+          const box = el("input");
+          box.type = "checkbox";
+          box.value = value;
+          const row = el("label", "servers-catalog__option");
+          row.append(
+            box,
+            el("span", "servers-catalog__option-label", label),
+            el("span", "servers-catalog__option-count", String(count))
+          );
+          list.appendChild(el("li")).appendChild(row);
+          return box;
+        });
+      },
+
+      // Zahodí hodnoty, které v datech nejsou (např. ze starého odkazu).
+      valid(set) {
+        return new Set([...set].filter((value) => labels.has(value)));
+      },
+
+      // Tlačítko má pevnou šířku: jen "Všechny" nebo "Vybráno [počet]", výčet je v tooltipu.
+      sync(set) {
+        checkboxes.forEach((box) => {
+          box.checked = set.has(box.value);
+        });
+        // názvy v pořadí voleb, ne v pořadí klikání
+        const names = checkboxes.filter((box) => box.checked).map((box) => labels.get(box.value));
+        if (names.length === 0) {
+          valueNode.textContent = allLabel;
+        } else {
+          valueNode.replaceChildren(
+            "Vybráno",
+            el("span", "servers-catalog__field-count", String(names.length))
+          );
+        }
+        toggle.title = names.join(", ");
+        toggle.classList.toggle("is-active", set.size > 0);
+        clear.hidden = set.size === 0;
+      },
+    };
+  }
+
+  /* ------------------------------------------------------------------
+   * Export (JSON / CSV) v modalu <dialog>
+   * ------------------------------------------------------------------ */
+
+  const exportValue = (server, key) => (server[key] == null ? "" : server[key]);
+
+  function toJson(list, keys) {
+    const rows = list.map((server) =>
+      Object.fromEntries(keys.map((key) => [key, exportValue(server, key)]))
+    );
+    return JSON.stringify(rows, null, 2);
+  }
+
+  // RFC 4180: do uvozovek jen když je potřeba (oddělovač, uvozovka, konec řádku), " -> "".
+  function csvCell(value, delimiter) {
+    const text = typeof value === "object" ? JSON.stringify(value) : String(value);
+    return text.includes(delimiter) || /["\r\n]/.test(text)
+      ? '"' + text.replace(/"/g, '""') + '"'
+      : text;
+  }
+
+  function toCsv(list, keys, delimiter) {
+    const line = (values) => values.map((value) => csvCell(value, delimiter)).join(delimiter);
+    return [line(keys), ...list.map((server) => line(keys.map((key) => exportValue(server, key))))].join(
+      "\r\n"
+    );
+  }
+
+  const sizeFormat = new Intl.NumberFormat("cs", { maximumFractionDigits: 1 });
+
+  function formatSize(text) {
+    const bytes = new Blob([text]).size;
+    return bytes < 1024 ? `${bytes} B` : `${sizeFormat.format(bytes / 1024)} kB`;
+  }
+
+  const records = (n) => `${n} ${plural(n, "záznam", "záznamy", "záznamů")}`;
+
+  function loadExportPrefs() {
+    try {
+      return JSON.parse(window.localStorage.getItem(EXPORT_STORAGE_KEY)) || {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveExportPrefs(prefs) {
+    try {
+      window.localStorage.setItem(EXPORT_STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // soukromé okno / zakázané úložiště – volby se jen nezapamatují
+    }
+  }
+
+  // Vrací { setFields(fields), open(list, summary, opener), isOpen() }.
+  // list = servery v pořadí, v jakém se mají exportovat (velký export = vše vyfiltrované).
+  function createExportDialog(dialog) {
+    const q = (selector) => dialog.querySelector(selector);
+    const fieldList = q("[data-servers-export-fields]");
+    const output = q("[data-servers-export-output]");
+    const meta = q("[data-servers-export-meta]");
+    const summaryNode = q("[data-servers-export-summary]");
+    const status = q("[data-servers-export-status]");
+    const copyButton = q("[data-servers-export-copy]");
+    const copyLabel = q("[data-servers-export-copy-label]");
+    const delimiterGroup = q("[data-servers-export-delimiter]");
+    const formatInputs = [...dialog.querySelectorAll("[data-servers-export-format]")];
+    const delimiterInputs = [...dialog.querySelectorAll("[data-servers-export-delimiter-option]")];
+    const html = document.documentElement;
+
+    const prefs = loadExportPrefs();
+    let list = [];
+    let fieldBoxes = [];
+    let result = "";
+    let opener = null;
+    let copyTimer = 0;
+    let pressedOnBackdrop = false;
+    let savedOverflow = null;
+
+    const checkedValue = (inputs) => (inputs.find((input) => input.checked) || inputs[0]).value;
+    const format = () => checkedValue(formatInputs);
+    const selectedKeys = () => fieldBoxes.filter((box) => box.checked).map((box) => box.value);
+
+    function check(inputs, value) {
+      const match = inputs.find((input) => input.value === value);
+      if (match) match.checked = true;
+    }
+    check(formatInputs, prefs.format);
+    check(delimiterInputs, prefs.delimiter);
+
+    function save() {
+      saveExportPrefs({
+        format: format(),
+        delimiter: checkedValue(delimiterInputs),
+        // ukládají se vypnuté vlastnosti -> nové pole v datech je zapnuté
+        off: fieldBoxes.filter((box) => !box.checked).map((box) => box.value),
+      });
+    }
+
+    function resetCopy() {
+      clearTimeout(copyTimer);
+      copyButton.classList.remove("is-copied", "is-copy-failed");
+      copyLabel.textContent = "Zkopírovat";
+      status.textContent = "";
+      status.classList.remove("is-ok", "is-error");
+    }
+
+    function refresh() {
+      const keys = selectedKeys();
+      const isCsv = format() === "csv";
+      delimiterGroup.hidden = !isCsv;
+      resetCopy();
+
+      if (!keys.length) {
+        result = "";
+        output.value = "";
+        output.placeholder = "Vyberte alespoň jednu vlastnost.";
+        meta.textContent = "";
+        copyButton.disabled = true;
+        return;
+      }
+
+      result = isCsv
+        ? toCsv(list, keys, EXPORT_DELIMITERS[checkedValue(delimiterInputs)] || ",")
+        : toJson(list, keys);
+      output.value = result;
+      meta.textContent = `${records(list.length)} · ${formatSize(result)}`;
+      copyButton.disabled = false;
+    }
+
+    function flashCopy(ok, message) {
+      resetCopy();
+      copyButton.classList.add(ok ? "is-copied" : "is-copy-failed");
+      copyLabel.textContent = ok ? COPY_DONE : COPY_FAILED;
+      status.textContent = message;
+      status.classList.add(ok ? "is-ok" : "is-error");
+      copyTimer = setTimeout(() => {
+        copyButton.classList.remove("is-copied", "is-copy-failed");
+        copyLabel.textContent = "Zkopírovat";
+      }, COPY_FLASH_MS);
+    }
+
+    dialog.addEventListener("change", (event) => {
+      if (!event.target.matches("input")) return;
+      refresh();
+      save();
+    });
+
+    function setAll(checked) {
+      fieldBoxes.forEach((box) => {
+        box.checked = checked;
+      });
+      refresh();
+      save();
+    }
+    q("[data-servers-export-all]").addEventListener("click", () => setAll(true));
+    q("[data-servers-export-none]").addEventListener("click", () => setAll(false));
+
+    copyButton.addEventListener("click", () => {
+      const label = `${records(list.length)} (${format().toUpperCase()})`;
+      copyText(result).then(
+        () => flashCopy(true, `${COPY_DONE}: ${label}`),
+        () => {
+          flashCopy(false, "Označte data a zkopírujte je ručně (Ctrl + C).");
+          output.focus();
+          output.select();
+        }
+      );
+    });
+
+    // Klik na backdrop zavře; jen když začal i skončil mimo obsah (ne při tažení výběru z textarey).
+    dialog.addEventListener("mousedown", (event) => {
+      pressedOnBackdrop = event.target === dialog;
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && pressedOnBackdrop) dialog.close();
+      pressedOnBackdrop = false;
+    });
+
+    dialog.addEventListener("close", () => {
+      if (savedOverflow !== null) {
+        html.style.overflow = savedOverflow.overflow;
+        html.style.paddingRight = savedOverflow.paddingRight;
+        savedOverflow = null;
+      }
+      resetCopy();
+      if (opener && typeof opener.focus === "function") opener.focus();
+    });
+
+    return {
+      // fields: [{ key, label }] v pořadí výstupu
+      setFields(fields) {
+        const off = new Set(Array.isArray(prefs.off) ? prefs.off : []);
+        fieldList.replaceChildren();
+        fieldBoxes = fields.map(({ key, label }) => {
+          const box = el("input");
+          box.type = "checkbox";
+          box.value = key;
+          box.checked = !off.has(key);
+          const row = el("label", "servers-catalog__export-field");
+          row.append(box, el("span", null, label), el("span", "servers-catalog__export-key", key));
+          fieldList.appendChild(el("li")).appendChild(row);
+          return box;
+        });
+      },
+
+      open(items, summary, from) {
+        list = items;
+        opener = from || document.activeElement;
+        summaryNode.textContent = summary;
+        refresh();
+        if (dialog.open) return;
+        // stránka pod modalem neroluje; šířka scrollbaru se vyrovná, aby obsah neposkočil
+        const scrollbar = window.innerWidth - html.clientWidth;
+        savedOverflow = { overflow: html.style.overflow, paddingRight: html.style.paddingRight };
+        html.style.overflow = "hidden";
+        if (scrollbar > 0) html.style.paddingRight = `${scrollbar}px`;
+        dialog.showModal();
+        output.scrollTop = 0;
+        output.scrollLeft = 0;
+      },
+
+      isOpen: () => dialog.open,
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+
+  document.querySelectorAll("[data-servers-catalog]").forEach((root) => {
+    if (root.dataset.serversReady) return;
+    root.dataset.serversReady = "true";
+
+    const input = root.querySelector("[data-servers-search]");
+    const clearButton = root.querySelector("[data-servers-clear]");
+    const results = root.querySelector("[data-servers-results]");
+    const emptyState = root.querySelector("[data-servers-empty]");
+    const errorState = root.querySelector("[data-servers-error]");
+    const resetButtons = root.querySelectorAll("[data-servers-reset]");
+    const exportButton = root.querySelector("[data-servers-export]");
+    const exportCount = root.querySelector("[data-servers-export-count]");
+    const exportDialog = root.querySelector("[data-servers-export-dialog]");
+    const exporter = exportButton && exportDialog ? createExportDialog(exportDialog) : null;
+
+    const state = { query: "", farms: new Set(), dcs: new Set() };
+    let servers = [];
+    let exportList = []; // zobrazené servery v pořadí tabulky (bez filtru = všechny)
+
+    const farmFilter = createMultiFilter(root.querySelector('[data-servers-filter="farm"]'), (set) => {
+      state.farms = set;
+      update();
+    });
+    const dcFilter = createMultiFilter(root.querySelector('[data-servers-filter="dc"]'), (set) => {
+      state.dcs = set;
+      update();
+    });
+
+    /* ---------- URL stav ---------- */
+
+    // ?q=…&farm=NASE1&farm=NASE2&dc=BAR
+    function readUrl() {
+      const params = new URLSearchParams(window.location.search);
+      state.query = params.get("q") || "";
+      state.farms = new Set(params.getAll("farm").filter(Boolean));
+      state.dcs = new Set(params.getAll("dc").filter(Boolean));
+    }
+
+    function writeUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const query = state.query.trim();
+      if (query) params.set("q", query);
+      else params.delete("q");
+      params.delete("farm");
+      state.farms.forEach((farm) => params.append("farm", farm));
+      params.delete("dc");
+      state.dcs.forEach((dc) => params.append("dc", dc));
+      const qs = params.toString();
+      const url = window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
+      try {
+        window.history.replaceState(null, "", url);
+      } catch {
+        // file:// (lokální náhled) – prohlížeč měnit URL nedovolí, stav jen v paměti
+      }
+    }
+
+    /* ---------- Volby filtrů ---------- */
+
+    function buildOptions() {
+      const farmCounts = new Map();
+      const dcCounts = new Map();
+      servers.forEach((server) => {
+        farmCounts.set(server._farm, (farmCounts.get(server._farm) || 0) + 1);
+        const dc = server._dc || NO_DC_VALUE;
+        dcCounts.set(dc, (dcCounts.get(dc) || 0) + 1);
+      });
+
+      // Farmy v pořadí výskytu v datech, DC abecedně a "bez DC" na konec.
+      farmFilter.setOptions(
+        [...farmCounts].map(([farm, count]) => ({ value: farm, label: farm, count }))
+      );
+      const dcs = [...dcCounts.keys()]
+        .filter((dc) => dc !== NO_DC_VALUE)
+        .sort((a, b) => a.localeCompare(b, "cs"));
+      if (dcCounts.has(NO_DC_VALUE)) dcs.push(NO_DC_VALUE);
+      dcFilter.setOptions(
+        dcs.map((dc) => ({
+          value: dc,
+          label: dc === NO_DC_VALUE ? NO_DC_LABEL : dc,
+          count: dcCounts.get(dc),
+        }))
+      );
+    }
+
+    /* ---------- Ovládací prvky ---------- */
+
+    function hasFilters() {
+      return state.query.trim() !== "" || state.farms.size > 0 || state.dcs.size > 0;
+    }
+
+    function syncControls() {
+      if (input.value !== state.query) input.value = state.query;
+      clearButton.hidden = state.query === "";
+      farmFilter.sync(state.farms);
+      dcFilter.sync(state.dcs);
+      // "Zrušit filtry" v liště je vidět vždy, aktivní jen při nějakém filtru.
+      const anyActive = hasFilters();
+      resetButtons.forEach((button) => {
+        if (!button.closest("[data-servers-empty]")) button.disabled = !anyActive;
+      });
+    }
+
+    /* ---------- Filtrování ---------- */
+
+    function matches(server, groups) {
+      if (state.farms.size && !state.farms.has(server._farm)) return false;
+      if (state.dcs.size && !state.dcs.has(server._dc || NO_DC_VALUE)) return false;
+      return (
+        groups.length === 0 ||
+        groups.some((terms) => terms.every((term) => server._haystack.includes(term)))
+      );
+    }
+
+    /* ---------- Render tabulky ---------- */
+
+    function farmTag(server) {
+      return el("span", "servers-catalog__farm", server._farm);
+    }
+
+    // Hostname/IP se smí zalomit jen za tečkou (<wbr> se na rozdíl od zero-width space nekopíruje).
+    function appendBreakable(node, text) {
+      text.split(".").forEach((part, index) => {
+        if (index > 0) node.append(".", el("wbr"));
+        node.append(part);
+      });
+    }
+
+    // Hodnota jako tlačítko: hover/focus ukáže box a bublinu „Kliknutím zkopírujete“.
+    function copyButton(value) {
+      const button = el("button", "servers-catalog__copy");
+      button.type = "button";
+      button.dataset.copy = value;
+      button.dataset.tooltip = COPY_HINT;
+      button.setAttribute("aria-label", `${value} – kliknutím zkopírujete`);
+      appendBreakable(button, value);
+      return button;
+    }
+
+    function fieldCell(server, field, className) {
+      const value = str(server[field.key]);
+      const td = el("td", className);
+      if (!value) {
+        td.textContent = EMPTY;
+        td.classList.add("is-empty");
+      } else if (field.copy) {
+        td.appendChild(copyButton(value));
+      } else if (field.mono) {
+        appendBreakable(td, value);
+      } else {
+        td.textContent = value;
+      }
+      if (field.mono) td.classList.add("is-mono");
+      return td;
+    }
+
+    // Typ je první: barevný pruh vlevo s nápisem (BATCH/ONLINE…), hlavička bez textu.
+    const COLUMNS = [
+      { id: "type", label: "Typ", srOnly: true },
+      { id: "label", label: "Název" },
+      { id: "sname", label: "Server" },
+      ...FIELDS.map((field) => ({ id: field.key, label: field.label })),
+      { id: "farm", label: "Farma" },
+    ];
+
+    function renderTable(farm, list) {
+      const wrap = el("div", "servers-catalog__table-wrap");
+      const table = el("table", "servers-catalog__table");
+      table.appendChild(el("caption", "servers-catalog__sr-only", `Servery farmy ${farm}`));
+
+      const colgroup = el("colgroup");
+      COLUMNS.forEach(({ id }) => colgroup.appendChild(el("col", `servers-catalog__col--${id}`)));
+      table.appendChild(colgroup);
+
+      const headRow = el("tr");
+      COLUMNS.forEach(({ label, srOnly }) => {
+        const th = srOnly ? el("th") : el("th", null, label);
+        if (srOnly) th.appendChild(el("span", "servers-catalog__sr-only", label));
+        th.scope = "col";
+        headRow.appendChild(th);
+      });
+      table.appendChild(el("thead")).appendChild(headRow);
+
+      const tbody = el("tbody");
+      list.forEach((server) => {
+        const row = el("tr");
+        row.dataset.type = server._type;
+
+        row.appendChild(el("td", "servers-catalog__cell-type", server.type || EMPTY));
+        // Název (label, případně sname) jde také kopírovat kliknutím.
+        const name = el("th", "servers-catalog__cell-name");
+        name.scope = "row";
+        if (server._title === EMPTY) {
+          name.textContent = EMPTY;
+          name.classList.add("is-empty");
+        } else {
+          name.appendChild(copyButton(server._title));
+        }
+        row.appendChild(name);
+        row.appendChild(
+          fieldCell(server, { key: "sname", mono: true, copy: true }, "servers-catalog__cell-sname")
+        );
+        FIELDS.forEach((field) => row.appendChild(fieldCell(server, field)));
+        row.appendChild(el("td")).appendChild(farmTag(server));
+
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+
+      wrap.appendChild(table);
+      return wrap;
+    }
+
+    /* ---------- Render výsledků ---------- */
+
+    function groupByFarm(list) {
+      const groups = new Map();
+      list.forEach((server) => {
+        if (!groups.has(server._farm)) groups.set(server._farm, []);
+        groups.get(server._farm).push(server);
+      });
+      return [...groups];
+    }
+
+    // farms: výsledek groupByFarm()
+    function render(farms) {
+      results.replaceChildren();
+
+      farms.forEach(([farm, items]) => {
+        const id = "farm-" + slug(farm);
+        const section = el("section", "servers-catalog__section");
+        section.id = id;
+        section.setAttribute("aria-labelledby", id + "-title");
+
+        const heading = el("h2", "servers-catalog__section-title");
+        heading.id = id + "-title";
+        heading.appendChild(el("span", null, farm));
+        const count = el("span", "servers-catalog__section-count", String(items.length));
+        count.title = `${items.length} ${plural(items.length, "server", "servery", "serverů")}`;
+        heading.appendChild(count);
+
+        section.append(heading, renderTable(farm, items));
+        results.appendChild(section);
+      });
+    }
+
+    function update() {
+      const terms = parseQuery(state.query);
+      const visible = servers.filter((server) => matches(server, terms));
+      const farms = groupByFarm(visible);
+      render(farms);
+      exportList = farms.flatMap(([, items]) => items);
+      syncControls();
+      syncExport();
+      writeUrl();
+      emptyState.hidden = visible.length !== 0;
+    }
+
+    /* ---------- Export ---------- */
+
+    function syncExport() {
+      if (!exportButton) return;
+      exportCount.textContent = String(exportList.length);
+      exportButton.disabled = exportList.length === 0;
+    }
+
+    // "Všech 40 serverů" / "4 z 40 serverů · filtr: farma NASE1, DC BAR"
+    function exportSummary() {
+      const total = servers.length;
+      if (!hasFilters()) {
+        if (total === 1) return "1 server";
+        return total >= 2 && total <= 4 ? `Všechny ${total} servery` : `Všech ${total} serverů`;
+      }
+      const parts = [];
+      const query = state.query.trim();
+      if (query) parts.push(`hledání „${query}“`);
+      if (state.farms.size) parts.push(`farma ${[...state.farms].join(", ")}`);
+      if (state.dcs.size) {
+        const dcs = [...state.dcs].map((dc) => (dc === NO_DC_VALUE ? NO_DC_LABEL : dc));
+        parts.push(`DC ${dcs.join(", ")}`);
+      }
+      const of = plural(total, "serveru", "serverů", "serverů");
+      return `${exportList.length} z ${total} ${of} · filtr: ${parts.join(", ")}`;
+    }
+
+    // Vlastnosti k exportu: známé v pořadí tabulky (jen ty, co v datech jsou) + ostatní klíče z dat.
+    function exportFields(data) {
+      const present = new Set();
+      data.forEach((item) => Object.keys(item).forEach((key) => present.add(key)));
+      const known = new Set(EXPORT_FIELDS.map((field) => field.key));
+      const extra = [...present]
+        .filter((key) => !known.has(key) && !key.startsWith("_"))
+        .map((key) => ({ key, label: key }));
+      return [...EXPORT_FIELDS.filter((field) => present.has(field.key)), ...extra];
+    }
+
+    if (exporter) {
+      exportButton.addEventListener("click", () =>
+        exporter.open(exportList, exportSummary(), exportButton)
+      );
+    }
+
+    /* ---------- Události ---------- */
+
+    input.addEventListener("input", () => {
+      state.query = input.value;
+      update();
+    });
+
+    // Vložený sloupec z Excelu / víc řádků -> hodnoty oddělené čárkou
+    // (input by konce řádků jinak zahodil a hodnoty slepil).
+    input.addEventListener("paste", (event) => {
+      const text = event.clipboardData ? event.clipboardData.getData("text") : "";
+      if (!/[\r\n\t]/.test(text)) return;
+      event.preventDefault();
+      const items = text
+        .split(/[\r\n\t]+/)
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .join(", ");
+      input.setRangeText(items, input.selectionStart, input.selectionEnd, "end");
+      state.query = input.value;
+      update();
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        state.query = "";
+        update();
+        input.blur();
+      }
+    });
+
+    clearButton.addEventListener("click", () => {
+      state.query = "";
+      update();
+      input.focus();
+    });
+
+    resetButtons.forEach((button) =>
+      button.addEventListener("click", () => {
+        state.query = "";
+        state.farms = new Set();
+        state.dcs = new Set();
+        update();
+      })
+    );
+
+    // Kopírování Server/Hostname/IP kliknutím (tlačítka vznikají při každém renderu → delegace).
+    const announcer = el("span", "servers-catalog__sr-only");
+    announcer.setAttribute("aria-live", "polite");
+    root.appendChild(announcer);
+
+    function flash(button, ok) {
+      clearTimeout(button._copyTimer);
+      button.classList.remove("is-copied", "is-copy-failed");
+      button.classList.add(ok ? "is-copied" : "is-copy-failed");
+      button.dataset.tooltip = ok ? COPY_DONE : COPY_FAILED;
+      button._copyTimer = setTimeout(() => {
+        button.classList.remove("is-copied", "is-copy-failed");
+        button.dataset.tooltip = COPY_HINT;
+      }, COPY_FLASH_MS);
+    }
+
+    results.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-copy]");
+      if (!button || !results.contains(button)) return;
+      const value = button.dataset.copy;
+      copyText(value).then(
+        () => {
+          flash(button, true);
+          announcer.textContent = `${COPY_DONE}: ${value}`;
+        },
+        () => {
+          flash(button, false);
+          announcer.textContent = COPY_FAILED;
+        }
+      );
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        if (exporter && exporter.isOpen()) return; // pod modalem je stránka inert
+        event.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
+
+    /* ---------- Načtení dat ---------- */
+
+    // Data vkládá Jekyll při buildu (_data/servers.json -> inline JSON), žádný fetch.
+    readUrl();
+    syncControls();
+
+    try {
+      const dataNode = root.querySelector("script[data-servers-data]");
+      const data = JSON.parse(dataNode ? dataNode.textContent : "null");
+      if (!Array.isArray(data)) {
+        throw new Error("Očekáváno pole serverů – zkontrolujte _data/servers.json a parametr data= v include.");
+      }
+      const items = data.filter((item) => item && typeof item === "object");
+      servers = items.map(prepare);
+      buildOptions();
+      if (exporter) exporter.setFields(exportFields(items));
+      state.farms = farmFilter.valid(state.farms);
+      state.dcs = dcFilter.valid(state.dcs);
+      update();
+    } catch (error) {
+      console.error("servers-catalog: načtení dat selhalo", error);
+      errorState.hidden = false;
+      const detail = errorState.querySelector("[data-servers-error-detail]");
+      if (detail) detail.textContent = error.message;
+    }
+  });
+})();
+
+</script>
+
+</div></main>
+</body>
+</html>
